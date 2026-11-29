@@ -1,11 +1,11 @@
 <h2 align="center">Hi there 👋</h2>
 
 <p align="center">
-  <b>🤖 AI / ML Engineering &nbsp;|&nbsp; ⚙️ Backend & Distributed Systems Architecture &nbsp;|&nbsp; 🌐 Full Stack</b>
+  <b>🤖 AI / LLM Engineering &nbsp;|&nbsp; ⚙️ Backend & Distributed Systems &nbsp;|&nbsp; ☁️ Cloud Platforms &nbsp;|&nbsp; 🌐 Full Stack</b>
 </p>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&pause=1200&color=A78BFA&center=true&vCenter=true&width=600&lines=Taking+ML+models+from+notebook+to+production;Designing+scalable%2C+fault-tolerant+backends;Event-driven+and+distributed+architectures;Shipping+end-to-end%2C+backend+to+UI" alt="typing intro" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&pause=1200&color=A78BFA&center=true&vCenter=true&width=640&lines=Building+RAG+pipelines+and+LLM+agents+for+production;Designing+event-driven%2C+fault-tolerant+microservices;Running+cloud-native+platforms+on+Kubernetes;Shipping+end-to-end%2C+backend+to+UI" alt="typing intro" />
 </p>
 
 <p align="center">
@@ -16,43 +16,80 @@
   <img src="assets/night-scene.webp" width="100%" alt="A ninja on a computer screen hunts bugs, sheds his armour to become an AI bot that fights with magic, switches on dark mode, rests and tells a joke" />
 </p>
 
+---
+
+### 🛠️ What I Do
+
+| | Area | Focus |
+|:--:|:--|:--|
+| 🤖 | **AI / LLM Engineering** | Generative AI apps for enterprise workflows, RAG pipelines grounded in business documents, agents with tools and structured outputs, LLM evaluation and guardrails |
+| ⚙️ | **Backend & Distributed Systems** | High-scale REST / gRPC microservices, Kafka-driven processing with idempotency, retries and dead-letter handling, transaction integrity |
+| ☁️ | **Cloud & Platform** | Kubernetes platforms, Terraform modules, CI/CD with safe rollbacks, observability, SLOs and incident response |
+| 🌐 | **Frontend & Full Stack** | React / Next.js product features, accessible design systems, data-heavy dashboards, Node.js / NestJS services |
 
 ---
 
 ### 🧰 Tech Stack
 
-<p align="center"><b>AI / ML</b></p>
+<p align="center"><b>AI & LLM</b></p>
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=python,pytorch,tensorflow,sklearn,opencv,anaconda" alt="AI/ML" />
+  <img src="https://skillicons.dev/icons?i=py,pytorch,fastapi,flask" alt="Python, PyTorch, FastAPI, Flask" /><br/>
+  <img src="https://img.shields.io/badge/OpenAI-412991?style=for-the-badge" alt="OpenAI" />
+  <img src="https://img.shields.io/badge/Anthropic-191919?style=for-the-badge&logo=anthropic&logoColor=white" alt="Anthropic" />
+  <img src="https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini" />
+  <img src="https://img.shields.io/badge/Llama-0467DF?style=for-the-badge&logo=meta&logoColor=white" alt="Llama" />
+  <img src="https://img.shields.io/badge/Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face" /><br/>
+  <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangChain" />
+  <img src="https://img.shields.io/badge/LangGraph-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangGraph" />
+  <img src="https://img.shields.io/badge/LlamaIndex-6E3FF3?style=for-the-badge" alt="LlamaIndex" />
+  <img src="https://img.shields.io/badge/CrewAI-FF5A50?style=for-the-badge" alt="CrewAI" />
+  <img src="https://img.shields.io/badge/Vector%20DBs-0EA5E9?style=for-the-badge" alt="Vector databases" />
 </p>
 
 <p align="center"><b>Backend & Distributed Systems</b></p>
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=go,java,nodejs,fastapi,django,flask,kafka,rabbitmq,graphql" alt="Backend" /><br/>
-  <img src="https://skillicons.dev/icons?i=postgres,mongodb,redis,elasticsearch" alt="Data stores" />
+  <img src="https://skillicons.dev/icons?i=java,kotlin,go,ts,spring,nodejs,nestjs,express,graphql" alt="Backend languages and frameworks" /><br/>
+  <img src="https://skillicons.dev/icons?i=kafka,rabbitmq,postgres,mysql,mongodb,redis,prisma" alt="Streaming and data" />
 </p>
 
-<p align="center"><b>Cloud & DevOps</b></p>
+<p align="center"><b>Cloud, DevOps & Observability</b></p>
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=aws,gcp,docker,kubernetes,terraform,githubactions,prometheus,grafana,nginx,linux" alt="Cloud & DevOps" />
+  <img src="https://skillicons.dev/icons?i=aws,azure,gcp,docker,kubernetes,terraform,githubactions,gitlab,jenkins" alt="Cloud and DevOps" /><br/>
+  <img src="https://skillicons.dev/icons?i=prometheus,grafana,elasticsearch,linux,bash,powershell,git" alt="Observability and systems" />
 </p>
 
-<p align="center"><b>Frontend</b></p>
+<p align="center"><b>Frontend & Testing</b></p>
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=ts,react,nextjs,tailwind" alt="Frontend" />
+  <img src="https://skillicons.dev/icons?i=react,nextjs,angular,redux,tailwind,materialui,d3" alt="Frontend" /><br/>
+  <img src="https://skillicons.dev/icons?i=jest,vitest,cypress,playwright" alt="Testing" />
 </p>
 
----
+<details>
+<summary><b>🔍 More detail by area</b></summary>
+<br/>
 
-### 🛠️ What I Work On
+**🤖 AI / LLM**
+- **RAG & retrieval:** document ingestion and processing, chunking strategies, embeddings, hybrid search, reranking, vector databases, retrieval evaluation
+- **Agents & orchestration:** LangGraph workflows, tool integration, structured outputs, prompt design, async processing
+- **Quality & safety:** LLM evaluation, guardrails, hallucination testing, tracing and observability, privacy, access control, secure document retrieval, latency and cost optimization
 
-| Area | Focus |
-|:--|:--|
-| 🤖 **AI / ML** | Model training & evaluation, computer vision, NLP / LLM apps, MLOps & model serving |
-| ⚙️ **Backend** | REST / GraphQL APIs, microservices, async workers, high-throughput data pipelines |
-| 🕸️ **Distributed Systems** | Event-driven design, Kafka / RabbitMQ, caching, scalability & fault tolerance |
-| ☁️ **Cloud & DevOps** | Docker, Kubernetes, Terraform, CI/CD, observability with Prometheus & Grafana |
-| 🌐 **Frontend** | React / Next.js dashboards and interfaces for ML and data products |
+**⚙️ Backend & Distributed Systems**
+- **Services & APIs:** REST, gRPC, GraphQL, OpenAPI, API versioning, service boundaries, OAuth2 / OIDC
+- **Event-driven:** Kafka, Kafka Streams, RabbitMQ, CDC, outbox pattern, event replay, dead-letter queues, backpressure
+- **Reliability:** scalability, fault tolerance, consistency, distributed transactions, high availability, load testing, performance tuning
+
+**☁️ Cloud & Platform**
+- **Infrastructure as code:** Terraform modules, CloudFormation, Helm, automated provisioning, state management
+- **Delivery:** CI/CD pipeline design, release strategies, deployment controls, rollback procedures
+- **Operations:** OpenTelemetry, Prometheus, Grafana, Datadog, ELK, SLIs / SLOs, error budgets, incident management, disaster recovery
+- **Security:** IAM, least privilege, HashiCorp Vault, secrets management, cloud networking
+
+**🌐 Frontend & Full Stack**
+- **Apps:** React, Next.js (SSR / SSG), Angular, TypeScript, Redux Toolkit, Zustand, TanStack Query
+- **UI systems:** Material UI, Tailwind CSS, Storybook, design tokens, WCAG accessibility
+- **Quality:** Playwright, Cypress, Jest, React Testing Library, Core Web Vitals, rendering performance
+
+</details>
 
 ---
 
@@ -71,11 +108,11 @@
 
 ### 🧠 About Me
 
-- 🤖 I build **AI/ML systems end to end**: data pipelines, training, evaluation and serving models in production
-- ⚙️ I design **backend and distributed architectures** that scale: microservices, event streaming, caching and fault tolerance
-- 🌐 I work **full stack**, from APIs and infrastructure to clean, usable interfaces
-- 🔭 I'm always exploring **LLMs, MLOps and large-scale system design**
-- 🤝 Open to collaborating on **AI products, backend platforms and open-source projects**
+- 🤖 I build **generative AI applications** that work in production: grounded in real documents, evaluated, guarded and observable
+- ⚙️ I design **backend and distributed systems** where reliability matters: idempotent event processing, clean API contracts, transaction integrity
+- ☁️ I care about **how software runs**: infrastructure as code, safe releases, tracing, SLOs and fast incident response
+- 🌐 I ship **end to end**, from services and data stores to accessible, fast interfaces
+- 🤝 I enjoy design reviews, mentoring and turning complex workflows into simple systems
 
 ---
 
