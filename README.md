@@ -64,38 +64,11 @@ class KnightDevNight:
 
 ### 🧰 Tech Stack
 
-<p align="center"><b>AI & LLM</b></p>
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=py,pytorch,fastapi,flask" alt="Python, PyTorch, FastAPI, Flask" /><br/>
-  <img src="https://img.shields.io/badge/OpenAI-412991?style=for-the-badge" alt="OpenAI" />
-  <img src="https://img.shields.io/badge/Anthropic-191919?style=for-the-badge&logo=anthropic&logoColor=white" alt="Anthropic" />
-  <img src="https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini" />
-  <img src="https://img.shields.io/badge/Llama-0467DF?style=for-the-badge&logo=meta&logoColor=white" alt="Llama" />
-  <img src="https://img.shields.io/badge/Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face" /><br/>
-  <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangChain" />
-  <img src="https://img.shields.io/badge/LangGraph-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangGraph" />
-  <img src="https://img.shields.io/badge/LlamaIndex-6E3FF3?style=for-the-badge" alt="LlamaIndex" />
-  <img src="https://img.shields.io/badge/CrewAI-FF5A50?style=for-the-badge" alt="CrewAI" />
-  <img src="https://img.shields.io/badge/Vector%20DBs-0EA5E9?style=for-the-badge" alt="Vector databases" />
+  <a href="https://knightdev-night.github.io/knightDev-night/#stack"><img src="assets/techstack.svg" width="100%" alt="Tech stack bookmarks: AI and LLM, Backend, Data and Streaming, Cloud and DevOps, Frontend, Testing" /></a>
 </p>
 
-<p align="center"><b>Backend & Distributed Systems</b></p>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=java,kotlin,go,ts,spring,nodejs,nestjs,express,graphql" alt="Backend languages and frameworks" /><br/>
-  <img src="https://skillicons.dev/icons?i=kafka,rabbitmq,postgres,mysql,mongodb,redis,prisma" alt="Streaming and data" />
-</p>
-
-<p align="center"><b>Cloud, DevOps & Observability</b></p>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=aws,azure,gcp,docker,kubernetes,terraform,githubactions,gitlab,jenkins" alt="Cloud and DevOps" /><br/>
-  <img src="https://skillicons.dev/icons?i=prometheus,grafana,elasticsearch,linux,bash,powershell,git" alt="Observability and systems" />
-</p>
-
-<p align="center"><b>Frontend & Testing</b></p>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=react,nextjs,angular,redux,tailwind,materialui,d3" alt="Frontend" /><br/>
-  <img src="https://skillicons.dev/icons?i=jest,vitest,cypress,playwright" alt="Testing" />
-</p>
+<p align="center"><sub>✨ Want to hover the stacks yourself? <a href="https://knightdev-night.github.io/knightDev-night/#stack"><b>Open the interactive version</b></a></sub></p>
 
 <details>
 <summary><b>🔍 More detail by area</b></summary>
