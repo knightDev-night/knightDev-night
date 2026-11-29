@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,40:4f46e5,75:7c3aed,100:06b6d4&height=230&section=header&text=knightDev-night&fontSize=52&fontColor=ffffff&fontAlignY=36&desc=Intelligent%20systems%20%C2%B7%20Scalable%20backends&descSize=18&descAlignY=58&animation=fadeIn" alt="header" />
+  <img src="assets/night-scene.svg" width="100%" alt="A knight on a computer screen fights bugs, turns into an AI bot, switches on dark mode and tells a joke" />
 </p>
 
 <h2 align="center">Hi there 👋</h2>
