@@ -51,27 +51,6 @@
 
 ---
 
-### 📊 GitHub Stats
-
-<p align="center">
-  <img height="170" src="https://github-readme-stats.vercel.app/api?username=knightDev-night&show_icons=true&theme=tokyonight&hide_border=true&count_private=true" alt="GitHub stats" />
-  <img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=knightDev-night&layout=compact&theme=tokyonight&hide_border=true&langs_count=8" alt="Top languages" />
-</p>
-
-<p align="center">
-  <img src="https://streak-stats.demolab.com?user=knightDev-night&theme=tokyonight&hide_border=true" alt="GitHub streak" />
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/knightDev-night/knightDev-night/output/snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/knightDev-night/knightDev-night/output/snake-light.svg" />
-    <img src="https://raw.githubusercontent.com/knightDev-night/knightDev-night/output/snake-dark.svg" alt="Contribution snake" />
-  </picture>
-</p>
-
----
-
 ### 🧠 About Me
 
 - 🤖 I build **generative AI applications** that work in production: grounded in real documents, evaluated, guarded and observable
