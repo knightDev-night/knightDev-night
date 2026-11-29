@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 SVG = ROOT / "assets" / "night-scene.svg"
-LOOP_SECONDS = 32
+LOOP_SECONDS = 48
 W, H = 1000, 470
 
 ap = argparse.ArgumentParser()
