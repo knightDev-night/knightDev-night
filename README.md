@@ -12,10 +12,6 @@
   <img src="https://komarev.com/ghpvc/?username=knightDev-night&style=flat-square&color=7c3aed&label=Profile+views" alt="profile views" />
 </p>
 
-<p align="center">
-  <img src="assets/night-scene.svg" width="100%" alt="A ninja on a computer screen hunts bugs, sheds his armour to become an AI bot that fights with magic, switches on dark mode and rests" />
-</p>
-
 ---
 
 ### ⚡ What I Do

@@ -202,7 +202,7 @@ def build_svg():
 def build_site():
     docs = ROOT / "docs"
     docs.mkdir(exist_ok=True)
-    for f in ["night-scene.svg", "architecture.svg", "skills.svg"]:
+    for f in ["architecture.svg", "skills.svg"]:
         shutil.copyfile(ROOT / "assets" / f, docs / f)
 
     tabs, panels = [], []
@@ -323,7 +323,6 @@ footer{padding:50px 0 70px;text-align:center;color:var(--muted)}
   <h1>Hi, I'm <span class="glow">knightDev-night</span></h1>
   <p class="roles">AI / LLM Engineering · Backend &amp; Distributed Systems · Cloud Platforms · Full Stack</p>
   <p class="typing" id="typing" aria-live="polite"></p>
-  <img class="scene" src="night-scene.svg" alt="A ninja on a computer screen hunts bugs, becomes an AI bot that fights with magic, switches on dark mode, rests and tells a joke" width="1000" height="470">
 </div></header>
 
 <section id="do"><div class="wrap">
