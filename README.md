@@ -42,8 +42,6 @@
   <a href="https://knightdev-night.github.io/knightDev-night/#stack"><img src="assets/techstack.svg" width="100%" alt="Tech stack bookmarks: AI and LLM, Backend, Data and Streaming, Cloud and DevOps, Frontend, Testing" /></a>
 </p>
 
-<p align="center"><sub>✨ Want to hover the stacks yourself? <a href="https://knightdev-night.github.io/knightDev-night/#stack"><b>Open the interactive version</b></a></sub></p>
-
 <details>
 <summary><b>🔍 More detail by area</b></summary>
 <br/>

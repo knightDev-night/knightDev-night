@@ -47,8 +47,7 @@ CATEGORIES = [
         ("Tailwind CSS", "sk:tailwind"), ("Material UI", "sk:materialui"), ("D3.js", "sk:d3"),
         ("HTML5", "sk:html"), ("CSS3", "sk:css")]),
     ("Testing", "#fb7185", "reliable tests and delivery", [
-        ("Jest", "sk:jest"), ("Vitest", "sk:vitest"), ("Cypress", "sk:cypress"), ("Playwright", "sk:playwright"),
-        ("Git", "sk:git")]),
+        ("Jest", "sk:jest"), ("Vitest", "sk:vitest"), ("Cypress", "sk:cypress"), ("Git", "sk:git")]),
 ]
 
 
@@ -94,7 +93,7 @@ for ci, (_, _, _, items) in enumerate(CATEGORIES):
 
 # ---------------------------------------------------------------- README: auto-playing SVG
 def build_svg():
-    W, H = 1000, 400
+    W, H, TOP = 1000, 460, 60  # TOP: room for the "click me" banner
     STEP = 0.75  # seconds each icon is highlighted
     INTRO = 0.9
     durs = [INTRO + len(items) * STEP for *_, items in CATEGORIES]
@@ -114,11 +113,23 @@ def build_svg():
     css.append("@keyframes tw{0%,100%{opacity:.2}50%{opacity:.9}}.tw{animation:tw 3s ease-in-out infinite}")
     random.seed(5)
     out = [f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" rx="22" fill="url(#panel)" stroke="#334155"/>']
+    # call-to-action banner (the whole image links to the interactive site)
+    css.append("@keyframes cta{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}.cta{animation:cta 1.6s ease-in-out infinite;"
+               "transform-origin:500px 34px}@keyframes shine{0%{transform:translateX(-260px)}60%,100%{transform:translateX(560px)}}"
+               ".shine{animation:shine 2.8s ease-in-out infinite}@keyframes tap{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}"
+               ".tap{animation:tap .8s ease-in-out infinite}")
+    bw = 470
+    out.append(f'<g class="cta"><rect x="{500 - bw / 2}" y="14" width="{bw}" height="40" rx="20" fill="url(#ctaFill)" filter="url(#glow)"/>'
+               f'<clipPath id="ctaClip"><rect x="{500 - bw / 2}" y="14" width="{bw}" height="40" rx="20"/></clipPath>'
+               f'<g clip-path="url(#ctaClip)"><rect class="shine" x="{500 - bw / 2}" y="14" width="70" height="40" fill="#fff" opacity=".28" transform="skewX(-20)"/></g>'
+               f'<g class="tap"><text x="{500 - bw / 2 + 26}" y="42" font-size="20">👆</text></g>'
+               f'<text x="{500 + 14}" y="40" text-anchor="middle" font-family="{SANS}" font-size="16" font-weight="800" fill="#fff">'
+               f'Click me · hover every stack yourself ✨</text></g>')
     out += [f'<circle class="tw" cx="{random.uniform(20, W - 20):.0f}" cy="{random.uniform(20, H - 20):.0f}" r="{random.choice([.7, 1, 1.3])}" '
             f'fill="#fff" style="animation-delay:{-random.uniform(0, 3):.1f}s"/>' for _ in range(36)]
 
-    TAB_X, TAB_Y, TAB_W, TAB_H, TAB_GAP = 22, 34, 196, 48, 10
-    PX, PY, PW, PH = 252, 26, 724, 348
+    TAB_X, TAB_Y, TAB_W, TAB_H, TAB_GAP = 22, TOP + 34, 196, 48, 10
+    PX, PY, PW, PH = 252, TOP + 26, 724, 348
     t0 = 0.0
     tabs, panels = [], []
     for ci, ((name, color, tagline, items), dur) in enumerate(zip(CATEGORIES, durs)):
@@ -143,7 +154,7 @@ def build_svg():
              f'<rect x="{PX}" y="{PY}" width="{PW}" height="{PH}" rx="18" fill="#0f172a" fill-opacity=".7" stroke="{color}" stroke-width="1.6"/>',
              f'<text x="{PX + 30}" y="{PY + 46}" font-family="{SANS}" font-size="24" font-weight="800" fill="{color}">{html.escape(name)}</text>',
              f'<text x="{PX + 30}" y="{PY + 70}" font-family="{FONT}" font-size="12" fill="#94a3b8">// {html.escape(tagline)}</text>']
-        cols, cell, size = 6, 112, 64
+        cols, cell, size = 7, 96, 64  # 7 columns -> at most 2 rows, nothing spills out
         gx0, gy0 = PX + 34, PY + 100
         labels = []
         for ii, (label, _) in enumerate(items):
@@ -161,10 +172,14 @@ def build_svg():
                      f'fill="none" stroke="{color}" stroke-width="3" filter="url(#glowBig)"/></g>'
                      f'<g class="g{ci}_{ii}"><svg x="{-half}" y="{-half}" width="{size}" height="{size}" viewBox="0 0 256 256">{ICONS[label]}</svg></g></g>')
             lw = len(label) * 8.2 + 26
-            lx, ly = cx + size + 4, cy + half - 15
+            ly = cy + half - 15
+            if cx + size + 4 + lw <= PX + PW - 10:  # expand to the right
+                lx, shape, tx = cx + size + 4, f"M0,0 H{lw} L{lw - 10},15 L{lw},30 H0 Z", 12
+            else:  # near the right edge: expand to the left instead, so it stays inside the panel
+                lx, shape, tx = cx - 4, f"M0,0 H{-lw} L{-lw + 10},15 L{-lw},30 H0 Z", -lw + 16
             labels.append(f'<g transform="translate({lx},{ly})"><g class="lb{ci}_{ii}" style="opacity:0">'
-                          f'<path d="M0,0 H{lw} L{lw - 10},15 L{lw},30 H0 Z" fill="{color}" filter="url(#glow)"/>'
-                          f'<text x="12" y="20" font-family="{SANS}" font-size="13.5" font-weight="700" fill="#0b1229">{html.escape(label)}</text></g></g>')
+                          f'<path d="{shape}" fill="{color}" filter="url(#glow)"/>'
+                          f'<text x="{tx}" y="20" font-family="{SANS}" font-size="13.5" font-weight="700" fill="#0b1229">{html.escape(label)}</text></g></g>')
         g += labels
         g.append("</g>")
         panels.append("".join(g))
@@ -174,6 +189,7 @@ def build_svg():
            f'width="{W}" height="{H}" role="img" aria-label="Tech stack by category: '
            + html.escape("; ".join(f"{n}: " + ", ".join(l for l, _ in it) for n, _, _, it in CATEGORIES)) + '">'
            f'<style>{"".join(css)}</style><defs>'
+           '<linearGradient id="ctaFill" x1="0" x2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient>'
            '<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1229"/><stop offset="1" stop-color="#140f2e"/></linearGradient>'
            '<filter id="glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
            '<filter id="glowBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
