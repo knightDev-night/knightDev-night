@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/night-scene.svg" width="100%" alt="A knight on a computer screen fights bugs, turns into an AI bot, switches on dark mode and tells a joke" />
+  <img src="assets/night-scene.svg" width="100%" alt="A ninja on a computer screen hunts bugs, sheds his armour to become an AI bot that fights with magic, switches on dark mode, rests and tells a joke" />
 </p>
 
 
