@@ -1,6 +1,6 @@
 """Generate assets/night-scene.svg, the animated header for the profile README.
 
-Story (one 32s loop, all CSS animation so it plays inside a GitHub README):
+Story (one 48s loop, all CSS animation so it plays inside a GitHub README):
   1. Ninja phase   - a ninja-samurai runs, jumps and turns to track bugs, cutting them down with a katana.
   2. Notice        - more bugs appear; he sheds his armour and boots up as an AI bot.
   3. AI phase      - the bot flies around casting magic that hits several bugs at once
@@ -8,7 +8,7 @@ Story (one 32s loop, all CSS animation so it plays inside a GitHub README):
   4. Swarm         - a huge swarm arrives; the bot raises a spell circle and switches the
                      computer to dark mode. New bugs flee from the dark.
   5. Finale        - the bot dashes through the frozen bugs with afterimages, strikes a victory pose.
-  6. Rest + joke   - "Why do devs love dark mode? Because light attracts bugs!"
+  6. Rest          - he rests next to a coffee and dozes off until the screen reboots.
 
 The monitor stands on a perspective floor under the night sky. Bugs come from the outside world:
 crawlers walk across the floor and leap into the screen, flyers swoop in from the sky.
@@ -21,7 +21,7 @@ from pathlib import Path
 
 random.seed(11)
 W, H = 1000, 470
-T = 32  # seconds per loop
+T = 48  # seconds per loop
 SX0, SY0, SX1, SY1 = 256, 40, 744, 330  # screen area
 CX, G = 500, 300  # screen center x, ground line
 HORIZON = 200     # horizon of the outside world (high: the camera looks down on the monitor)
@@ -75,83 +75,72 @@ def loop(rule):
 
 
 # ======================================================================= shapes
-NINJA_BACK = """
-  <g transform="translate(-6,-62)"><g class="scarf">
-    <path d="M0,0 C-14,-2 -24,4 -38,0 C-30,6 -22,8 -12,8 C-20,12 -30,16 -40,14 C-26,20 -10,14 2,6 Z" fill="#dc2626"/>
-    <path d="M0,2 C-12,4 -22,10 -34,9 C-22,14 -10,10 2,6 Z" fill="#991b1b"/>
+# Flat style: a small palette, soft two-tone shading, no outlines except on white parts.
+NAVY, SLATE, STEEL, LIGHT = "#0f172a", "#1e293b", "#334155", "#475569"
+RED, GOLD, CYAN = "#ef4444", "#f59e0b", "#22d3ee"
+
+NINJA_BACK = f"""
+  <g transform="translate(-6,-60)"><g class="scarf">
+    <path d="M0,0 C-12,-1 -22,3 -34,1 C-26,7 -17,8 -9,7 C-16,11 -24,15 -32,15 C-20,19 -8,13 2,6 Z" fill="{RED}"/>
   </g></g>
-  <path d="M-16,-34 L4,-82" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
-  <path d="M1,-74 L6,-86" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
-  <ellipse cx="2" cy="-74" rx="5" ry="1.8" fill="#d4a017" transform="rotate(-68 2 -74)"/>
 """
-NINJA_HELMET = """
-  <path d="M-14,-68 Q-24,-60 -22,-50 L-12,-54 Q-18,-58 -10,-66 Z" fill="#4b5563" stroke="#d4a017" stroke-width=".8"/>
-  <path d="M-12,-64 Q-20,-56 -17,-47 L-8,-52 Z" fill="#374151" stroke="#d4a017" stroke-width=".8"/>
-  <ellipse cx="3" cy="-71" rx="17" ry="15.5" fill="url(#helm)"/>
-  <path d="M-13,-74 Q3,-92 19,-74" fill="none" stroke="#d4a017" stroke-width="1.6"/>
-  <path d="M-7,-84 Q4,-77 15,-84 Q12,-98 22,-102 Q14,-88 4,-86 Q-6,-88 -14,-102 Q-4,-98 -7,-84 Z" fill="url(#gold)"/>
-  <circle cx="4" cy="-84" r="2.4" fill="#fde68a"/>
+NINJA_HELMET = f"""
+  <circle cx="3" cy="-68" r="16" fill="{SLATE}"/>
+  <path d="M-13,-69 A16,16 0 0 1 19,-69 Z" fill="{STEEL}"/>
+  <rect x="-15" y="-71" width="36" height="4.5" rx="2.2" fill="{NAVY}"/>
+  <path d="M3,-84 Q-4,-88 -9,-97 Q-1,-93 3,-89 Q7,-93 15,-97 Q10,-88 3,-84 Z" fill="{GOLD}"/>
+  <circle cx="3" cy="-84" r="2.2" fill="{GOLD}"/>
 """
-NINJA_FACE = """
-  <path d="M-6,-75 H20 Q22,-68 20,-63 H-6 Z" fill="#020617"/>
-  <path d="M3,-71.5 l7,1.6 l-7,1.8 z" fill="#67e8f9" filter="url(#glow)"/>
-  <path d="M12.5,-71 l6,1.4 l-6,1.6 z" fill="#67e8f9" filter="url(#glow)"/>
-  <path d="M-4,-63 H20 Q19,-55 10,-53 H-2 Z" fill="#1f2937" stroke="#4b5563" stroke-width=".6"/>
-  <path d="M8,-60 h8 M8,-57.5 h7" stroke="#6b7280" stroke-width=".8"/>
+NINJA_FACE = f"""
+  <rect x="-5" y="-64" width="24" height="9" rx="4.5" fill="{NAVY}"/>
+  <rect x="5" y="-61.5" width="5" height="3" rx="1.5" fill="{CYAN}"/>
+  <rect x="12.5" y="-61.5" width="5" height="3" rx="1.5" fill="{CYAN}"/>
 """
-NINJA_CHEST = """
-  <rect x="-12" y="-54" width="24" height="27" rx="7" fill="#111827"/>
-  <path d="M-11,-52 H11 V-41 Q0,-35 -11,-41 Z" fill="url(#armor)" stroke="#d4a017" stroke-width=".9"/>
-  <path d="M-10,-47 H10 M-10,-43.5 H10" stroke="#111827" stroke-width=".8"/>
-  <path d="M-3,-50 a3,3 0 1 0 5,2 a2.4,2.4 0 1 1 -5,-2 z" fill="#d4a017"/>
-  <rect x="-12.5" y="-35" width="25" height="5" rx="2" fill="#b91c1c"/>
-  <path d="M-9,-31 q-4,6 -8,9 M-7,-31 q-1,6 -4,10" stroke="#b91c1c" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-  <path d="M-12,-30 h7.6 v8 h-7.6 z M-4,-30 h8 v8.5 h-8 z M4.4,-30 h7.6 v8 h-7.6 z" fill="url(#armor)" stroke="#d4a017" stroke-width=".7"/>
+NINJA_CHEST = f"""
+  <rect x="-11" y="-54" width="22" height="26" rx="8" fill="{SLATE}"/>
+  <rect x="-9" y="-51" width="18" height="12" rx="5" fill="{LIGHT}"/>
+  <circle cx="0" cy="-45" r="2.4" fill="{GOLD}"/>
+  <rect x="-11.5" y="-37" width="23" height="4.5" rx="2.2" fill="{RED}"/>
+  <path d="M-11,-32.5 H11 L12.5,-26 H-12.5 Z" fill="{STEEL}"/>
 """
-NINJA_SODE = """
-  <path d="M-4,-6 H10 L12,8 H-2 Z" fill="url(#armor)" stroke="#d4a017" stroke-width=".9"/>
-  <path d="M-3,-1 H11 M-2.5,3.5 H11.5" stroke="#111827" stroke-width=".8"/>
+NINJA_SODE = f"""
+  <rect x="-4" y="-5" width="13" height="11" rx="4" fill="{LIGHT}"/>
 """
-KATANA = """
-  <rect x="-9" y="-1.9" width="15" height="3.8" rx="1.6" fill="#7f1d1d"/>
-  <path d="M-8,-1.9 l2,3.8 l2,-3.8 l2,3.8 l2,-3.8 l2,3.8 l2,-3.8" stroke="#fca5a5" stroke-width=".6" fill="none"/>
-  <ellipse cx="6.5" rx="1.8" ry="5" fill="#d4a017"/>
-  <path d="M8,-1.8 Q32,-3.6 56,-8.5 L57,-7.2 Q32,-0.4 8,1.8 Z" fill="url(#blade)" stroke="#94a3b8" stroke-width=".5"/>
-  <path d="M10,-1 Q32,-2.6 54,-7" stroke="#fff" stroke-width=".6" fill="none" opacity=".9"/>
+KATANA = f"""
+  <rect x="-9" y="-1.6" width="15" height="3.2" rx="1.6" fill="{NAVY}"/>
+  <ellipse cx="6.5" rx="1.6" ry="4.4" fill="{GOLD}"/>
+  <path d="M8,-1.5 Q32,-3 56,-7.5 L57,-6 Q32,0 8,1.5 Z" fill="#e2e8f0"/>
+  <path d="M10,-0.8 Q32,-2.2 54,-6.4" stroke="#fff" stroke-width=".7" fill="none"/>
 """
 
 BOT_CAPE = """
-  <path d="M-12,-8 C-30,6 -44,26 -62,40 Q-46,46 -30,42 Q-14,46 6,34 L12,-6 Z" fill="url(#cape)" stroke="#67e8f9" stroke-width=".9"/>
-  <path d="M-14,4 l-10,10 h-8 M-8,14 l-12,12 M-2,22 l-6,10 h-10 M-30,22 h-10 l-6,6" stroke="#a5f3fc" stroke-width=".8" fill="none" opacity=".75"/>
-  <circle cx="-32" cy="14" r="1.4" fill="#a5f3fc"/><circle cx="-20" cy="26" r="1.4" fill="#a5f3fc"/>
-  <circle cx="-18" cy="32" r="1.4" fill="#a5f3fc"/><circle cx="-46" cy="28" r="1.4" fill="#a5f3fc"/>
+  <path d="M-12,-8 C-30,6 -44,26 -60,40 Q-30,46 6,34 L12,-6 Z" fill="#22d3ee" fill-opacity=".45"/>
+  <path d="M-4,-6 C-14,8 -24,24 -36,38 Q-14,42 6,34 L12,-6 Z" fill="#0891b2" fill-opacity=".35"/>
 """
 BOT_BODY = """
-  <g transform="translate(-6.5,22)"><g class="blegB"><rect x="-4.5" y="0" width="9" height="16" rx="4.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".7"/>
+  <g transform="translate(-6.5,22)"><g class="blegB"><rect x="-4.5" y="0" width="9" height="15" rx="4.5" fill="#e2e8f0"/>
     <rect x="-5.5" y="12" width="12" height="6" rx="3" fill="#334155"/></g></g>
-  <g transform="translate(6.5,22)"><g class="blegF"><rect x="-4.5" y="0" width="9" height="16" rx="4.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".7"/>
+  <g transform="translate(6.5,22)"><g class="blegF"><rect x="-4.5" y="0" width="9" height="15" rx="4.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width=".7"/>
     <rect x="-5.5" y="12" width="12" height="6" rx="3" fill="#334155"/></g></g>
-  <g transform="translate(-14,-1)"><rect x="-3.5" y="0" width="7" height="17" rx="3.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".7"/>
-    <circle cy="1" r="3.4" fill="#334155"/><circle cx="-1" cy="18" r="4.4" fill="#f8fafc" stroke="#94a3b8" stroke-width=".7"/></g>
-  <rect x="-15" y="-6" width="30" height="30" rx="11" fill="url(#white)" stroke="#94a3b8" stroke-width=".8"/>
-  <rect x="-15" y="14" width="30" height="4" fill="#334155"/>
-  <rect x="-8" y="-1" width="16" height="11" rx="2.2" fill="#0f172a" stroke="#22d3ee" stroke-width=".9"/>
-  <g class="bface"><text x="0" y="7" text-anchor="middle" font-size="6.5" font-weight="800" fill="#67e8f9" font-family="Arial,sans-serif">AI</text></g>
-  <path d="M-10,1 h2 M-10,4.5 h2 M-10,8 h2 M8,1 h2 M8,4.5 h2 M8,8 h2" stroke="#22d3ee" stroke-width=".7"/>
-  <rect x="-4" y="-9" width="8" height="5" rx="2" fill="#334155"/>
+  <g transform="translate(-14,-1)"><rect x="-3.5" y="0" width="7" height="17" rx="3.5" fill="#e2e8f0"/>
+    <circle cx="-1" cy="18" r="4.2" fill="#e2e8f0"/></g>
+  <rect x="-15" y="-6" width="30" height="30" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width=".8"/>
+  <path d="M-15,12 H15 V13 A11,11 0 0 1 4,24 H-4 A11,11 0 0 1 -15,13 Z" fill="#e2e8f0"/>
+  <rect x="-8" y="-1" width="16" height="11" rx="3" fill="#0f172a"/>
+  <g class="bface"><text x="0" y="7" text-anchor="middle" font-size="6.5" font-weight="800" fill="#22d3ee" font-family="Arial,sans-serif">AI</text></g>
+  <rect x="-4" y="-9" width="8" height="5" rx="2" fill="#cbd5e1"/>
 """
 BOT_HEAD = """
-  <circle cx="-23" cy="-32" r="8.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".8"/>
-  <circle cx="-23" cy="-32" r="5" fill="none" stroke="#22d3ee" stroke-width="2.6" filter="url(#glow)"/>
-  <circle cx="0" cy="-32" r="26" fill="url(#white)" stroke="#94a3b8" stroke-width=".9"/>
-  <path d="M-12,-54 Q2,-60 16,-52" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
-  <ellipse cx="4" cy="-30" rx="19.5" ry="15" fill="url(#visor)"/>
-  <path d="M-8,-41 Q2,-45 14,-41" stroke="#fff" stroke-width="1.6" fill="none" opacity=".25" stroke-linecap="round"/>
+  <circle cx="-23" cy="-32" r="7.5" fill="#e2e8f0"/>
+  <circle cx="-23" cy="-32" r="3.8" fill="none" stroke="#22d3ee" stroke-width="2.2"/>
+  <circle cx="0" cy="-32" r="26" fill="#f8fafc" stroke="#cbd5e1" stroke-width=".9"/>
+  <path d="M-24,-24 A26,26 0 0 0 24,-24 A30,22 0 0 1 -24,-24 Z" fill="#e2e8f0"/>
+  <ellipse cx="4" cy="-30" rx="19" ry="14.5" fill="#0f172a"/>
+  <path d="M-7,-40 Q2,-43 12,-40" stroke="#fff" stroke-width="1.6" fill="none" opacity=".2" stroke-linecap="round"/>
 """
 BOT_ARM = """
-  <rect x="-3.5" y="0" width="7" height="18" rx="3.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".7"/>
-  <circle cy="1" r="3.6" fill="#334155"/>
-  <circle cy="19" r="4.6" fill="#f8fafc" stroke="#94a3b8" stroke-width=".7"/>
+  <rect x="-3.5" y="0" width="7" height="18" rx="3.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width=".7"/>
+  <circle cy="19" r="4.4" fill="#f8fafc" stroke="#cbd5e1" stroke-width=".7"/>
 """
 
 BUG_CRAWL = """
@@ -524,8 +513,7 @@ for (x, y, kind), k in zip(inner, dash_kills):
     prev, prev_f = (tx, BY), f
 bot_pos += [(79.2, *prev), (80.4, 500, BY), (80.9, 500, BY - 30), (81.4, 500, BY), (84, 470, BY), (100, 470, BY)]
 bot_face += [(79.2, prev_f), (79.8, 1)]
-bot_arm += [(79.6, 0), (80.6, -165), (82.4, -165), (83, 0), (90, 0), (90.5, -150), (91, -120),
-            (91.5, -150), (92, -120), (92.5, 0)]
+bot_arm += [(79.6, 0), (80.6, -165), (82.4, -165), (83, 0)]
 gait("b", bot_pos, BY, stride=13, leg_amp=32, bob_amp=2.5, lean_max=14, shadow_lift=120)
 K("bface", bot_face, lambda f: f"transform:scaleX({f})", timing="ease-in-out")
 K("barm", bot_arm, lambda a: f"transform:rotate({a}deg)", timing="ease-in-out")
@@ -538,15 +526,12 @@ V("portal", portal_windows, f=0.2)
 V("ghost", [(68.4, 79.4)])
 V("bigcircle", [(63.8, 66.8)])
 V("beam", [(65.1, 66.2)], f=0.1)
-V("eyesHappy", [(0, 83.6), (88.8, 100)])
-V("eyesSleep", [(83.6, 88.8)])
+V("eyesHappy", [(0, 83.6), (96.4, 100)])
+V("eyesSleep", [(83.6, 96.4)])
 V("restprops", [(83.6, 97.9)])
-V("zzz", [(84.6, 88.6)])
+V("zzz", [(84.6, 95.8)])
 V("victory", [(80.4, 83)])
-V("fixed", [(80.2, 86)])
 V("dmtext", [(66, 69)])
-V("j1", [(89, 97.6)])
-V("j2", [(92.5, 97.6)])
 V("n1", [(28.2, 30.6)])
 V("n2", [(60.6, 63)])
 V("aura", [(30.8, 32.6)])
@@ -579,8 +564,7 @@ status = [
     (60.5, 63.6, "&gt; WARNING: massive bug swarm!", "#dc2626"),
     (63.9, 66.2, "&gt; casting theme.set('dark')...", "#4c1d95"),
     (66.5, 80, "&gt; dark mode ON  // no new bugs spawn", "#c4b5fd"),
-    (80.3, 88.8, "&gt; 0 bugs left. taking a rest...", "#86efac"),
-    (89.1, 97.8, "&gt; joke.tell()", "#c4b5fd"),
+    (80.3, 97.8, "&gt; 0 bugs left. taking a rest...", "#86efac"),
 ]
 status_svg = []
 for i, (a, b, text, color) in enumerate(status):
@@ -688,18 +672,16 @@ ninja = f"""
 <g class="ninja"><g class="npos"><g class="nface"><g transform="scale(1.15)"><g class="nbody">
   {NINJA_BACK}
   <g transform="translate(-3,-30)"><g class="nlegB">
-    <path d="M-5,0 L-7,22 L2,22 L4,0 Z" fill="#0b0f19"/><path d="M-7,15 h9 M-7,18 h9" stroke="#7f1d1d" stroke-width="1.2"/>
-    <ellipse cx="-1" cy="26" rx="6" ry="3.4" fill="#020617"/></g></g>
+    <rect x="-4" y="0" width="8" height="24" rx="4" fill="{NAVY}"/><rect x="-5" y="21" width="12" height="6" rx="3" fill="#020617"/></g></g>
   <g transform="translate(4,-30)"><g class="nlegF">
-    <path d="M-5,0 L-6,22 L4,22 L5,0 Z" fill="#1f2937"/><path d="M-6,15 h10 M-6,18 h10" stroke="#b91c1c" stroke-width="1.2"/>
-    <ellipse cx="1" cy="26" rx="6.5" ry="3.4" fill="#0b0f19"/></g></g>
+    <rect x="-4" y="0" width="8" height="24" rx="4" fill="{SLATE}"/><rect x="-5" y="21" width="12" height="6" rx="3" fill="{NAVY}"/></g></g>
   <use href="#nChest"/>
   <use href="#nHelmet"/>
   {NINJA_FACE}
   <g transform="translate(6,-48)"><g class="narm">
     {NINJA_SODE}
-    <rect x="-3" y="0" width="7" height="14" rx="3.5" fill="#1f2937"/>
-    <circle cx="0.5" cy="15" r="4.2" fill="#4b5563" stroke="#d4a017" stroke-width=".7"/>
+    <rect x="-3" y="0" width="7" height="14" rx="3.5" fill="{SLATE}"/>
+    <circle cx="0.5" cy="15" r="4" fill="{STEEL}"/>
     <g transform="translate(1,15) rotate(-62)">{KATANA}</g>
   </g></g>
 </g></g></g></g></g>
@@ -710,7 +692,7 @@ bot_parts = f"""
   <g transform="translate(14,-4)"><g class="capeU"><g class="cape"><g transform="translate(-14,4)">{BOT_CAPE}</g></g></g></g>
   {BOT_BODY}
   {BOT_HEAD}
-  <g class="eyesHappy"><path d="M-6,-29 q4.5,-7 9,0 M8,-29 q4.5,-7 9,0" stroke="#67e8f9" stroke-width="3" fill="none" stroke-linecap="round" filter="url(#glow)"/></g>
+  <g class="eyesHappy"><path d="M-6,-29 q4.5,-7 9,0 M8,-29 q4.5,-7 9,0" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/></g>
   <g class="eyesSleep"><path d="M-6,-30 h9 M8,-30 h9" stroke="#67e8f9" stroke-width="2.8" stroke-linecap="round"/></g>
   <g transform="translate(15,-1)"><g class="barm">{BOT_ARM}</g></g>
   <g class="portal" transform="translate(46,-2) scale(.38,1)"><g class="spinf"><use href="#spell"/></g></g>
@@ -762,15 +744,6 @@ rest_props = f"""
 </g>
 """
 
-joke = f"""
-<g class="j1" font-family="{FONT}" text-anchor="middle">
-  <rect x="{CX - 180}" y="74" width="360" height="78" rx="14" fill="#f8fafc" stroke="#a78bfa" stroke-width="2"/>
-  <path d="M468,151 l-4,24 l20,-24 z" fill="#f8fafc" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="462" y="146" width="26" height="5" fill="#f8fafc"/>
-  <text x="{CX}" y="106" font-size="15" fill="#1e293b">Why do devs love dark mode?</text>
-  <text class="j2" x="{CX}" y="134" font-size="15" font-weight="700" fill="#7c3aed">Because light attracts bugs!</text>
-</g>
-"""
 
 screen = f"""
 <g clip-path="url(#screen)">
@@ -790,9 +763,7 @@ screen = f"""
   {''.join(fx_svg)}
   {notice}
   <text class="dmtext" x="{CX}" y="112" text-anchor="middle" font-family="{FONT}" font-size="24" font-weight="800" fill="#c4b5fd" filter="url(#glow)">DARK MODE: ON</text>
-  <text class="fixed" x="{CX}" y="112" text-anchor="middle" font-family="{FONT}" font-size="18" font-weight="700" fill="#86efac">ALL BUGS FIXED</text>
   {rest_props}
-  {joke}
   <g class="reboot"><rect x="{SX0}" y="{SY0}" width="{SX1 - SX0}" height="{SY1 - SY0}" fill="#020617"/>
     <text x="{CX}" y="190" text-anchor="middle" font-family="{FONT}" font-size="13" fill="#67e8f9">rebooting...</text></g>
 </g>
@@ -806,7 +777,7 @@ holo = f"""
 """
 
 svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img"
- aria-label="A ninja on a computer screen fights bugs, turns into an AI bot casting magic, switches on dark mode, rests and tells a joke">
+ aria-label="A ninja on a computer screen fights bugs, turns into an AI bot casting magic, switches on dark mode and rests">
 <style>{''.join(css)}</style>
 {defs}
 <rect width="{W}" height="{H}" fill="url(#sky)"/>
