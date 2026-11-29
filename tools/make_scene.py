@@ -10,6 +10,9 @@ Story (one 32s loop, all CSS animation so it plays inside a GitHub README):
   5. Finale        - the bot dashes through the frozen bugs with afterimages, strikes a victory pose.
   6. Rest + joke   - "Why do devs love dark mode? Because light attracts bugs!"
 
+The monitor stands on a perspective floor under the night sky. Bugs come from the outside world:
+crawlers walk across the floor and leap into the screen, flyers swoop in from the sky.
+
 Run:  python tools/make_scene.py
 """
 import math
@@ -21,6 +24,7 @@ W, H = 1000, 470
 T = 32  # seconds per loop
 SX0, SY0, SX1, SY1 = 256, 40, 744, 330  # screen area
 CX, G = 500, 300  # screen center x, ground line
+HORIZON = 300     # horizon of the outside world (behind the monitor)
 FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
 css: list[str] = []
@@ -222,9 +226,10 @@ def slash(x, y, t, f=1, color="#ffffff"):
 
 def bug(kind, pts, kill=None):
     """kind 'c' crawler or 'f' flyer. pts: [(t, x, y), ...]. Dies with a pixel shatter at `kill`."""
+    pts = [p if len(p) == 4 else (*p, 1) for p in pts]
     rots, sxs = [], []
     last_sx = 1
-    for i, (t, x, y) in enumerate(pts):
+    for i, (t, x, y, _) in enumerate(pts):
         j = i + 1 if i + 1 < len(pts) else i - 1
         dx, dy = pts[j][1] - x, pts[j][2] - y
         if j < i:
@@ -238,7 +243,7 @@ def bug(kind, pts, kill=None):
             rots.append(0)
             sxs.append(last_sx)
     rots = unwrap(rots)
-    frames = [(t, x, y, r, sx, 1) for (t, x, y), r, sx in zip(pts, rots, sxs)]
+    frames = [(t, x, y, r, sx, sc) for (t, x, y, sc), r, sx in zip(pts, rots, sxs)]
     if kill is not None:
         t, x, y, r, sx, _ = frames[-1]
         if t < kill:
@@ -250,17 +255,57 @@ def bug(kind, pts, kill=None):
     bug_svg.append(f'<g class="{c}"><g class="gl" style="animation-delay:{d:.2f}s"><use href="#bug{kind}"/></g></g>')
 
 
-def edge_start(x, y, kind):
-    if kind == "c":
-        return (225 if x < CX else 775, y)
-    if y < 150:
-        return (x + random.uniform(-40, 40), 8)
-    return (225 if x < CX else 775, y - random.uniform(0, 40))
+def enter_fx(x, y, t):
+    """A small digital ripple where a bug passes through the glass into the screen."""
+    c = name("e")
+    K(c, [(0, x, y, .2, 0), (t - 0.1, x, y, .2, 0), (t, x, y, .4, 1), (t + 1.4, x, y, 1.6, 0)],
+      lambda X, Y, sc, o: f"{tr(X, Y, 0, 1, sc)};opacity:{o}", timing="ease-out")
+    fx_svg.append(f'<g class="{c}"><use href="#enter"/></g>')
 
 
-def approach(kind, x, y, spawn, arrive, kill):
-    sx, sy = edge_start(x, y, kind)
-    bug(kind, [(spawn, sx, sy), (arrive, x, y)], kill)
+def outside_route(kind, x, y):
+    """Waypoints (fraction, x, y, scale) from the outside world to the point where the bug enters the screen."""
+    left = x < CX
+    if kind == "c":  # walk across the floor towards the monitor, then leap through the side of the screen
+        sx, gy = (-30 if left else W + 30), random.uniform(430, 458)
+        fx, fy = (214 if left else W - 214), 404
+        ex, ey = (SX0 + 6 if left else SX1 - 6), CRAWL_Y
+        route = [(0, sx, gy, 1.45), (0.66, fx, fy, 1.2)]
+        for u in (0.25, 0.5, 0.75):  # jump arc
+            route.append((0.66 + 0.34 * u, fx + (ex - fx) * u, fy + (ey - fy) * u - 120 * math.sin(math.pi * u), 1.2 - 0.2 * u))
+        return route + [(1.0, ex, ey, 1)]
+    if y < 170 and random.random() < 0.7:  # from the sky above
+        start = (x + (x - CX) * 0.9 + random.uniform(-60, 60), -30)
+    else:  # from the sides
+        start = (-40 if left else W + 40, random.uniform(40, 240))
+    ex, ey = x, y
+    for i in range(1, 301):  # first point of the straight path that is inside the screen
+        u = i / 300
+        px, py = start[0] + (x - start[0]) * u, start[1] + (y - start[1]) * u
+        if SX0 + 4 < px < SX1 - 4 and SY0 + 4 < py < SY1 - 4:
+            ex, ey = px, py
+            break
+    return [(0, *start, 1.35), (1.0, ex, ey, 1)]
+
+
+def timed(route, t0, d):
+    """Place a route on the timeline from t0 to t0+d (clamped so it never starts before the loop does)."""
+    pts = [(t0 + f * d, X, Y, sc) for f, X, Y, sc in route]
+    lo = 0.05
+    if pts[0][0] < lo:
+        j = next(i for i, p in enumerate(pts) if p[0] >= lo)
+        a, b = pts[j - 1], pts[j]
+        u = (lo - a[0]) / (b[0] - a[0])
+        pts = [(lo, *(a[k] + (b[k] - a[k]) * u for k in (1, 2, 3)))] + pts[j:]
+    return pts
+
+
+def approach(kind, x, y, spawn, arrive, kill, d=6):
+    """Bug comes in from outside, enters the screen at `spawn`, reaches (x, y) at `arrive`, dies at `kill`."""
+    route = outside_route(kind, x, y)
+    pts = timed(route, spawn - d, d)
+    enter_fx(route[-1][1], route[-1][2], spawn)
+    bug(kind, pts + [(arrive, x, y, 1)], kill)
 
 
 CRAWL_Y = G - 9
@@ -280,11 +325,11 @@ K("npos", ninja_pos, lambda x, y: f"transform:translate({x}px,{y}px)", timing="e
 K("nface", ninja_face, lambda f: f"transform:scaleX({f})", timing="ease-in-out")
 K("narm", arm, lambda a: f"transform:rotate({a}deg)", timing="ease-in-out")
 
-approach("c", 553, CRAWL_Y, 0.5, 4, 4);         slash(553, CRAWL_Y - 8, 4, 1)
+approach("c", 553, CRAWL_Y, 1.5, 4, 4);         slash(553, CRAWL_Y - 8, 4, 1)
 approach("c", 382, CRAWL_Y, 4.5, 8, 8);         slash(382, CRAWL_Y - 8, 8, -1)
-bug("f", [(7.5, 300, 8), (11.5, 362, G - 78)], 11.5); slash(362, G - 80, 11.5, -1)
+approach("f", 362, G - 78, 9, 11.5, 11.5); slash(362, G - 80, 11.5, -1)
 approach("c", 598, CRAWL_Y, 11.6, 15.6, 15.6);  slash(598, CRAWL_Y - 8, 15.6, 1)
-bug("f", [(15, 720, 8), (19, 632, G - 78)], 19); slash(632, G - 80, 19, 1)
+approach("f", 632, G - 78, 16.5, 19, 19); slash(632, G - 80, 19, 1)
 approach("c", 432, CRAWL_Y, 18.6, 22.6, 22.6);  slash(432, CRAWL_Y - 8, 22.6, -1)
 approach("c", 462, CRAWL_Y, 22.5, 26.5, 26.5);  slash(462, CRAWL_Y - 8, 26.5, -1)
 approach("c", 538, CRAWL_Y, 22.5, 26.5, 26.5);  slash(538, CRAWL_Y - 8, 26.5, 1)
@@ -362,13 +407,15 @@ dash_kills = [69 + i * 1.0 for i in range(len(inner))]
 for i, ((x, y, kind), k) in enumerate(zip(inner, dash_kills)):
     approach(kind, x, y, 60.2 + i * 0.22, 64.4 + i * 0.12, k)
 
-outer = [(225, 120, "f"), (225, 205, "f"), (225, CRAWL_Y, "c"), (775, 130, "f"), (775, 220, "f"),
-         (775, CRAWL_Y, "c"), (340, 8, "f"), (450, 8, "f"), (590, 8, "f"), (690, 8, "f")]
-for i, (sx, sy, kind) in enumerate(outer):
-    mx, my = sx + 0.3 * (CX - sx), sy + 0.3 * (190 - sy)
-    if kind == "c":
-        my = CRAWL_Y
-    bug(kind, [(61.4 + i * 0.15, sx, sy), (66.2, mx, my), (66.8, mx, my), (69, sx, sy)])
+outer = [(300, 120, "f"), (290, 205, "f"), (300, CRAWL_Y, "c"), (700, 130, "f"), (710, 220, "f"),
+         (700, CRAWL_Y, "c"), (340, 60, "f"), (450, 56, "f"), (590, 60, "f"), (690, 64, "f")]
+for i, (x, y, kind) in enumerate(outer):
+    route = outside_route(kind, x, y)
+    t_in = 62 + i * 0.2
+    fwd = timed(route, t_in - 4.5, 4.5)
+    back = [(69.2 + (1 - f) * 4.5, X, Y, sc) for f, X, Y, sc in reversed(route)]
+    enter_fx(route[-1][1], route[-1][2], t_in)
+    bug(kind, fwd + [(66.2, x, y, 1), (68.6, x, y, 1)] + back)
 
 # special move: raise arm, spell circle above head, beam to the dark-mode switch
 bot_arm += [(63.4, 0), (64, -170), (66.4, -170), (67, 0)]
@@ -392,6 +439,10 @@ bot_arm += [(79.6, 0), (80.6, -165), (82.4, -165), (83, 0), (90, 0), (90.5, -150
 K("bpos", bot_pos, lambda x, y: f"transform:translate({x:.0f}px,{y:.0f}px)", timing="ease-in-out")
 K("bface", bot_face, lambda f: f"transform:scaleX({f})", timing="ease-in-out")
 K("barm", bot_arm, lambda a: f"transform:rotate({a}deg)", timing="ease-in-out")
+K("nsh", [(t, x, max(.35, 1 - (G - y) / 110)) for t, x, y in ninja_pos],
+  lambda x, sc: f"transform:translate({x}px,{G + 1}px) scale({sc:.2f})", timing="ease-in-out")
+K("bsh", [(t, x, max(.3, min(1, 1 - (G - 45 - y) / 170))) for t, x, y in bot_pos],
+  lambda x, sc: f"transform:translate({x:.0f}px,{G + 1}px) scale({sc:.2f})", timing="ease-in-out")
 
 # ======================================================================= visibility + effects
 V("ninja", [(0, 32.2)], f=0.15)
@@ -452,8 +503,39 @@ for i, (a, b, text, color) in enumerate(status):
     status_svg.append(f'<text class="st{i}" x="270" y="60" fill="{color}">{text}</text>')
 
 # ======================================================================= assemble
+
+def ground():
+    """Outside world: hills on the horizon and a floor whose grid runs to a vanishing point behind the monitor."""
+    lines = []
+    for i in range(-14, 15):
+        lines.append(f'<line x1="{CX}" y1="{HORIZON}" x2="{CX + i * 115}" y2="{H}"/>')
+    for k in range(1, 9):
+        y = HORIZON + (H - HORIZON) * (k / 8) ** 2
+        lines.append(f'<line x1="0" y1="{y:.0f}" x2="{W}" y2="{y:.0f}"/>')
+    return (f'<path d="M0,{HORIZON + 2} L0,276 Q90,250 190,272 T360,266 T560,262 T760,270 T1000,258 L1000,{HORIZON + 2} Z" fill="#141640"/>'
+            f'<path d="M0,{HORIZON + 2} L0,288 Q140,272 300,288 T640,284 T1000,282 L1000,{HORIZON + 2} Z" fill="#10133a"/>'
+            f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#ground)"/>'
+            f'<g stroke="url(#gridFade)" stroke-width="1">{"".join(lines)}</g>'
+            f'<line x1="0" y1="{HORIZON}" x2="{W}" y2="{HORIZON}" stroke="#a5b4fc" stroke-opacity=".35"/>')
+
+
+
+def inner_floor():
+    vy, back, front = 150, 266, SY1
+    k = (front - vy) / (back - vy)
+    lines = []
+    for bx in range(SX0 - 120, SX1 + 121, 40):
+        lines.append(f'<line x1="{bx}" y1="{back}" x2="{CX + (bx - CX) * k:.0f}" y2="{front}"/>')
+    for u in (0, .1, .24, .42, .66, 1):
+        y = back + (front - back) * u * u if u else back
+        lines.append(f'<line x1="{SX0}" y1="{y:.0f}" x2="{SX1}" y2="{y:.0f}"/>')
+    return (f'<rect x="{SX0}" y="{back}" width="{SX1 - SX0}" height="{front - back}" fill="#334155" opacity=".35"/>'
+            f'<g stroke="#64748b" stroke-opacity=".55" stroke-width="1">{"".join(lines)}</g>'
+            f'<line x1="{SX0}" y1="{back}" x2="{SX1}" y2="{back}" stroke="#64748b" stroke-width="2"/>')
+
+
 stars = "".join(
-    f'<circle cx="{random.uniform(0, W):.0f}" cy="{random.uniform(0, 390):.0f}" r="{random.choice([.6, .8, 1, 1.3, 1.7])}" '
+    f'<circle cx="{random.uniform(0, W):.0f}" cy="{random.uniform(0, HORIZON - 12):.0f}" r="{random.choice([.6, .8, 1, 1.3, 1.7])}" '
     f'fill="#fff" class="tw" style="animation-duration:{random.uniform(2, 5):.1f}s;animation-delay:{-random.uniform(0, 5):.1f}s"/>'
     for _ in range(110))
 
@@ -476,6 +558,12 @@ defs = f"""<defs>
   <radialGradient id="shock"><stop offset=".6" stop-color="#22d3ee" stop-opacity="0"/><stop offset="1" stop-color="#22d3ee" stop-opacity=".35"/></radialGradient>
   <radialGradient id="auraG"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#67e8f9" stop-opacity=".8"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
   <linearGradient id="beamG" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1848"/><stop offset=".35" stop-color="#0d1233"/><stop offset="1" stop-color="#050816"/></linearGradient>
+  <linearGradient id="gridFade" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}"><stop offset="0" stop-color="#818cf8" stop-opacity="0"/><stop offset="1" stop-color="#818cf8" stop-opacity=".45"/></linearGradient>
+  <radialGradient id="pool"><stop offset="0" stop-color="#38bdf8" stop-opacity=".38"/><stop offset=".6" stop-color="#6366f1" stop-opacity=".12"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+  <radialGradient id="shadowG"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="caseTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+  <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#1e293b"/></linearGradient>
   <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24,0 H0 V24" fill="none" stroke="#3b82f6" stroke-opacity=".12"/></pattern>
   <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
   <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -490,6 +578,10 @@ defs = f"""<defs>
     <rect x="-9" y="-12" width="3" height="3" fill="#fff"/><rect x="11" y="-14" width="3" height="3" fill="#22d3ee"/>
     <circle r="7" fill="none" stroke="#fff" stroke-width="1.5"/>
   </g>
+  <g id="enter"><ellipse rx="14" ry="14" fill="none" stroke="#67e8f9" stroke-width="2" filter="url(#glow)"/>
+    <ellipse rx="8" ry="8" fill="none" stroke="#e879f9" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <rect x="-17" y="-2" width="5" height="3" fill="#67e8f9"/><rect x="12" y="1" width="6" height="2" fill="#e879f9"/>
+    <rect x="-4" y="-17" width="3" height="5" fill="#fff"/></g>
   <g id="slash"><path d="M-16,-20 Q22,-6 -4,26 Q10,-2 -16,-20 Z" fill="currentColor" filter="url(#glow)" opacity=".95"/></g>
   <g id="nHelmet">{NINJA_HELMET}</g>
   <g id="nChest">{NINJA_CHEST}</g>
@@ -600,13 +692,13 @@ screen = f"""
   <rect x="{SX0}" y="{SY0}" width="{SX1 - SX0}" height="{SY1 - SY0}" fill="url(#grid)"/>
   <g transform="translate({TOGGLE[0]},{TOGGLE[1]})"><circle class="ripple" r="12" fill="url(#darkG)"/></g>
   <g class="dstars" opacity=".9">{''.join(f'<circle class="tw" cx="{random.uniform(SX0, SX1):.0f}" cy="{random.uniform(SY0 + 30, G - 20):.0f}" r="{random.choice([.7, 1, 1.3])}" fill="#fff" style="animation-delay:{-random.uniform(0, 3):.1f}s"/>' for _ in range(16))}</g>
-  <rect x="{SX0}" y="{G + 2}" width="{SX1 - SX0}" height="{SY1 - G}" fill="#334155" opacity=".45"/>
-  <line x1="{SX0}" y1="{G + 2}" x2="{SX1}" y2="{G + 2}" stroke="#64748b" stroke-width="2"/>
+  {inner_floor()}
+  <g class="ninja"><ellipse class="nsh" rx="22" ry="5" fill="url(#shadowG)"/></g>
+  <g class="bot"><ellipse class="bsh" rx="24" ry="5.5" fill="url(#shadowG)"/></g>
   <g font-family="{FONT}" font-size="11.5">{''.join(status_svg)}</g>
   <g transform="translate(690,50)"><rect class="pill" width="40" height="18" rx="9"/><circle class="knob" cx="9" cy="9" r="7" fill="#fff"/></g>
   {ninja}
   {''.join(armor_svg)}
-  {''.join(bug_svg)}
   {bot}
   <line class="beam" x1="500" y1="73" x2="{TOGGLE[0]}" y2="{TOGGLE[1]}" stroke="url(#beamG)" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
   {''.join(fx_svg)}
@@ -618,6 +710,7 @@ screen = f"""
   <g class="reboot"><rect x="{SX0}" y="{SY0}" width="{SX1 - SX0}" height="{SY1 - SY0}" fill="#020617"/>
     <text x="{CX}" y="190" text-anchor="middle" font-family="{FONT}" font-size="13" fill="#67e8f9">rebooting...</text></g>
 </g>
+<g>{''.join(bug_svg)}</g>
 """
 
 holo = f"""
@@ -645,15 +738,15 @@ svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
 <circle cx="865" cy="96" r="8" fill="#cbd5e1" opacity=".55"/><circle cx="894" cy="124" r="11" fill="#cbd5e1" opacity=".45"/>
 <circle cx="898" cy="92" r="5" fill="#cbd5e1" opacity=".5"/><circle cx="866" cy="128" r="4" fill="#cbd5e1" opacity=".5"/>
 {holo}
-<path d="M0,{H} V418 Q160,382 330,404 T700,398 T1000,406 V{H} Z" fill="#0b1229"/>
-<path d="M0,{H} V440 Q220,414 480,434 T1000,428 V{H} Z" fill="#060a1a"/>
-<g font-family="{FONT}">
-  <text x="30" y="198" font-size="22" font-weight="800" fill="#f8fafc" filter="url(#glow)">knightDev-night</text>
-  <text x="31" y="222" font-size="12" fill="#a5b4fc">// coding under the moonlight</text>
-</g>
-<rect class="pulse" x="232" y="18" width="536" height="336" rx="26" fill="#3b82f6" opacity=".5" filter="url(#blur)"/>
-<path d="M470,346 h60 l14,40 h-88 z" fill="#1e293b"/>
-<rect x="426" y="382" width="148" height="10" rx="5" fill="#334155"/>
+{ground()}
+<ellipse cx="{CX}" cy="408" rx="360" ry="52" fill="url(#pool)"/>
+<ellipse cx="{CX}" cy="398" rx="150" ry="14" fill="url(#shadowG)"/>
+<rect class="pulse" x="232" y="14" width="536" height="340" rx="26" fill="#3b82f6" opacity=".45" filter="url(#blur)"/>
+<path d="M474,340 h52 l10,46 h-72 z" fill="#1e293b"/><path d="M500,340 h26 l10,46 h-36 z" fill="#0f172a" opacity=".6"/>
+<ellipse cx="{CX}" cy="392" rx="84" ry="9" fill="#0f172a"/>
+<path d="M416,388 a84,9 0 0 0 168,0 v-4 a84,9 0 0 1 -168,0 z" fill="#1e293b"/>
+<ellipse cx="{CX}" cy="384" rx="84" ry="9" fill="url(#baseG)"/>
+<path d="M262,10 H738 Q752,10 758,26 H242 Q248,10 262,10 Z" fill="url(#caseTop)"/>
 <rect x="240" y="24" width="520" height="322" rx="18" fill="#0f172a" stroke="url(#bezel)" stroke-width="2.5"/>
 <circle class="pulse" cx="500" cy="338" r="3" fill="#22d3ee"/>
 {screen}
