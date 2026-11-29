@@ -301,7 +301,7 @@ footer{padding:50px 0 70px;text-align:center;color:var(--muted)}
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="#top">knight<span>Dev</span>-night</a>
-  <ul><li><a href="#do">What I do</a></li><li><a href="#stack">Tech stack</a></li><li><a href="#build">How I build</a></li><li><a href="#whoami">whoami</a></li></ul></div></nav>
+  <ul><li><a href="#do">What I do</a></li><li><a href="#stack">Tech stack</a></li><li><a href="#build">How I build</a></li></ul></div></nav>
 <main id="top">
 <header class="hero"><div class="wrap">
   <h1>Hi, I'm <span class="glow">knightDev-night</span></h1>
@@ -333,21 +333,6 @@ footer{padding:50px 0 70px;text-align:center;color:var(--muted)}
   <img class="arch" src="architecture.svg" alt="Architecture: a RAG and LLM pipeline and an event-driven backend on a Kubernetes platform" width="1000" height="600">
 </div></section>
 
-<section id="whoami"><div class="wrap">
-  <h2>👨‍💻 whoami</h2><p class="sub">// the short version</p>
-<pre class="code"><span class="k">class</span> <span class="f">KnightDevNight</span>:
-    focus = [<span class="s">"AI / LLM engineering"</span>, <span class="s">"backend &amp; distributed systems"</span>, <span class="s">"cloud platforms"</span>, <span class="s">"full stack"</span>]
-
-    principles = [
-        <span class="s">"Ground every answer, then measure it."</span>,
-        <span class="s">"Idempotency beats hoping it only runs once."</span>,
-        <span class="s">"If it isn't observable, it isn't done."</span>,
-        <span class="s">"Dark mode, always. Light attracts bugs."</span>,
-    ]
-
-    <span class="k">def</span> <span class="f">now</span>(self) -&gt; str:
-        <span class="k">return</span> <span class="s">"building reliable AI systems on solid distributed backends"</span></pre>
-</div></section>
 </main>
 <footer><div class="wrap">
   <p><a class="btn" href="https://github.com/knightDev-night">★ Find me on GitHub</a></p>
