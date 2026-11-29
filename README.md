@@ -18,51 +18,57 @@
 
 ---
 
-### 🛠️ What I Do
+### ⚡ What I Do
 
-| | Area | Focus |
-|:--:|:--|:--|
-| 🤖 | **AI / LLM Engineering** | Generative AI apps for enterprise workflows, RAG pipelines grounded in business documents, agents with tools and structured outputs, LLM evaluation and guardrails |
-| ⚙️ | **Backend & Distributed Systems** | High-scale REST / gRPC microservices, Kafka-driven processing with idempotency, retries and dead-letter handling, transaction integrity |
-| ☁️ | **Cloud & Platform** | Kubernetes platforms, Terraform modules, CI/CD with safe rollbacks, observability, SLOs and incident response |
-| 🌐 | **Frontend & Full Stack** | React / Next.js product features, accessible design systems, data-heavy dashboards, Node.js / NestJS services |
+<p align="center">
+  <img src="assets/skills.svg" width="100%" alt="Skill cards: AI / LLM engineering, backend and distributed systems, cloud and platform, frontend and full stack" />
+</p>
+
+---
+
+### 🏗️ How I Build
+
+<p align="center">
+  <img src="assets/architecture.svg" width="100%" alt="Architecture: a RAG and LLM pipeline and an event-driven backend with outbox, Kafka, idempotent consumers and dead-letter replay, running on a Kubernetes platform" />
+</p>
+
+<p align="center"><sub>Grounded LLM answers on top of event-driven services that never lose a message, all observable end to end.</sub></p>
+
+---
+
+### 👨‍💻 whoami
+
+```python
+class KnightDevNight:
+    focus = ["AI / LLM engineering", "backend & distributed systems", "cloud platforms", "full stack"]
+
+    stack = {
+        "ai":       ["OpenAI", "Anthropic", "LangGraph", "LlamaIndex", "RAG", "evals", "guardrails"],
+        "backend":  ["Python", "Java", "Kotlin", "Go", "Kafka", "gRPC", "PostgreSQL", "Redis"],
+        "platform": ["Kubernetes", "Terraform", "AWS", "Azure", "GCP", "OpenTelemetry"],
+        "frontend": ["TypeScript", "React", "Next.js", "Angular"],
+    }
+
+    principles = [
+        "Ground every answer, then measure it.",
+        "Idempotency beats hoping it only runs once.",
+        "If it isn't observable, it isn't done.",
+        "Dark mode, always. Light attracts bugs.",
+    ]
+
+    def now(self) -> str:
+        return "building reliable AI systems on solid distributed backends"
+```
 
 ---
 
 ### 🧰 Tech Stack
 
-<p align="center"><b>AI & LLM</b></p>
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=py,pytorch,fastapi,flask" alt="Python, PyTorch, FastAPI, Flask" /><br/>
-  <img src="https://img.shields.io/badge/OpenAI-412991?style=for-the-badge" alt="OpenAI" />
-  <img src="https://img.shields.io/badge/Anthropic-191919?style=for-the-badge&logo=anthropic&logoColor=white" alt="Anthropic" />
-  <img src="https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini" />
-  <img src="https://img.shields.io/badge/Llama-0467DF?style=for-the-badge&logo=meta&logoColor=white" alt="Llama" />
-  <img src="https://img.shields.io/badge/Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face" /><br/>
-  <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangChain" />
-  <img src="https://img.shields.io/badge/LangGraph-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangGraph" />
-  <img src="https://img.shields.io/badge/LlamaIndex-6E3FF3?style=for-the-badge" alt="LlamaIndex" />
-  <img src="https://img.shields.io/badge/CrewAI-FF5A50?style=for-the-badge" alt="CrewAI" />
-  <img src="https://img.shields.io/badge/Vector%20DBs-0EA5E9?style=for-the-badge" alt="Vector databases" />
+  <a href="https://knightdev-night.github.io/knightDev-night/#stack"><img src="assets/techstack.svg" width="100%" alt="Tech stack bookmarks: AI and LLM, Backend, Data and Streaming, Cloud and DevOps, Frontend, Testing" /></a>
 </p>
 
-<p align="center"><b>Backend & Distributed Systems</b></p>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=java,kotlin,go,ts,spring,nodejs,nestjs,express,graphql" alt="Backend languages and frameworks" /><br/>
-  <img src="https://skillicons.dev/icons?i=kafka,rabbitmq,postgres,mysql,mongodb,redis,prisma" alt="Streaming and data" />
-</p>
-
-<p align="center"><b>Cloud, DevOps & Observability</b></p>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=aws,azure,gcp,docker,kubernetes,terraform,githubactions,gitlab,jenkins" alt="Cloud and DevOps" /><br/>
-  <img src="https://skillicons.dev/icons?i=prometheus,grafana,elasticsearch,linux,bash,powershell,git" alt="Observability and systems" />
-</p>
-
-<p align="center"><b>Frontend & Testing</b></p>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=react,nextjs,angular,redux,tailwind,materialui,d3" alt="Frontend" /><br/>
-  <img src="https://skillicons.dev/icons?i=jest,vitest,cypress,playwright" alt="Testing" />
-</p>
+<p align="center"><sub>✨ Want to hover the stacks yourself? <a href="https://knightdev-night.github.io/knightDev-night/#stack"><b>Open the interactive version</b></a></sub></p>
 
 <details>
 <summary><b>🔍 More detail by area</b></summary>
@@ -102,6 +108,14 @@
 
 <p align="center">
   <img src="https://streak-stats.demolab.com?user=knightDev-night&theme=tokyonight&hide_border=true" alt="GitHub streak" />
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/knightDev-night/knightDev-night/output/snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/knightDev-night/knightDev-night/output/snake-light.svg" />
+    <img src="https://raw.githubusercontent.com/knightDev-night/knightDev-night/output/snake-dark.svg" alt="Contribution snake" />
+  </picture>
 </p>
 
 ---
