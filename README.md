@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/night-scene.svg" width="100%" alt="A knight on a computer screen fights bugs, turns into an AI bot, switches on dark mode and tells a joke" />
-</p>
-
 <h2 align="center">Hi there 👋</h2>
 
 <p align="center">
@@ -15,6 +11,11 @@
 <p align="center">
   <img src="https://komarev.com/ghpvc/?username=knightDev-night&style=flat-square&color=7c3aed&label=Profile+views" alt="profile views" />
 </p>
+
+<p align="center">
+  <img src="assets/night-scene.svg" width="100%" alt="A knight on a computer screen fights bugs, turns into an AI bot, switches on dark mode and tells a joke" />
+</p>
+
 
 ---
 
