@@ -18,14 +18,47 @@
 
 ---
 
-### 🛠️ What I Do
+### ⚡ What I Do
 
-| | Area | Focus |
-|:--:|:--|:--|
-| 🤖 | **AI / LLM Engineering** | Generative AI apps for enterprise workflows, RAG pipelines grounded in business documents, agents with tools and structured outputs, LLM evaluation and guardrails |
-| ⚙️ | **Backend & Distributed Systems** | High-scale REST / gRPC microservices, Kafka-driven processing with idempotency, retries and dead-letter handling, transaction integrity |
-| ☁️ | **Cloud & Platform** | Kubernetes platforms, Terraform modules, CI/CD with safe rollbacks, observability, SLOs and incident response |
-| 🌐 | **Frontend & Full Stack** | React / Next.js product features, accessible design systems, data-heavy dashboards, Node.js / NestJS services |
+<p align="center">
+  <img src="assets/skills.svg" width="100%" alt="Skill cards: AI / LLM engineering, backend and distributed systems, cloud and platform, frontend and full stack" />
+</p>
+
+---
+
+### 🏗️ How I Build
+
+<p align="center">
+  <img src="assets/architecture.svg" width="100%" alt="Architecture: a RAG and LLM pipeline and an event-driven backend with outbox, Kafka, idempotent consumers and dead-letter replay, running on a Kubernetes platform" />
+</p>
+
+<p align="center"><sub>Grounded LLM answers on top of event-driven services that never lose a message, all observable end to end.</sub></p>
+
+---
+
+### 👨‍💻 whoami
+
+```python
+class KnightDevNight:
+    focus = ["AI / LLM engineering", "backend & distributed systems", "cloud platforms", "full stack"]
+
+    stack = {
+        "ai":       ["OpenAI", "Anthropic", "LangGraph", "LlamaIndex", "RAG", "evals", "guardrails"],
+        "backend":  ["Python", "Java", "Kotlin", "Go", "Kafka", "gRPC", "PostgreSQL", "Redis"],
+        "platform": ["Kubernetes", "Terraform", "AWS", "Azure", "GCP", "OpenTelemetry"],
+        "frontend": ["TypeScript", "React", "Next.js", "Angular"],
+    }
+
+    principles = [
+        "Ground every answer, then measure it.",
+        "Idempotency beats hoping it only runs once.",
+        "If it isn't observable, it isn't done.",
+        "Dark mode, always. Light attracts bugs.",
+    ]
+
+    def now(self) -> str:
+        return "building reliable AI systems on solid distributed backends"
+```
 
 ---
 
@@ -102,6 +135,14 @@
 
 <p align="center">
   <img src="https://streak-stats.demolab.com?user=knightDev-night&theme=tokyonight&hide_border=true" alt="GitHub streak" />
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/knightDev-night/knightDev-night/output/snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/knightDev-night/knightDev-night/output/snake-light.svg" />
+    <img src="https://raw.githubusercontent.com/knightDev-night/knightDev-night/output/snake-dark.svg" alt="Contribution snake" />
+  </picture>
 </p>
 
 ---
