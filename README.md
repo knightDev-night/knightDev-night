@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/night-scene.webp" width="100%" alt="A ninja on a computer screen hunts bugs, sheds his armour to become an AI bot that fights with magic, switches on dark mode, rests and tells a joke" />
+  <img src="assets/night-scene.svg" width="100%" alt="A ninja on a computer screen hunts bugs, sheds his armour to become an AI bot that fights with magic, switches on dark mode, rests and tells a joke" />
 </p>
 
 ---
@@ -33,32 +33,6 @@
 </p>
 
 <p align="center"><sub>Grounded LLM answers on top of event-driven services that never lose a message, all observable end to end.</sub></p>
-
----
-
-### 👨‍💻 whoami
-
-```python
-class KnightDevNight:
-    focus = ["AI / LLM engineering", "backend & distributed systems", "cloud platforms", "full stack"]
-
-    stack = {
-        "ai":       ["OpenAI", "Anthropic", "LangGraph", "LlamaIndex", "RAG", "evals", "guardrails"],
-        "backend":  ["Python", "Java", "Kotlin", "Go", "Kafka", "gRPC", "PostgreSQL", "Redis"],
-        "platform": ["Kubernetes", "Terraform", "AWS", "Azure", "GCP", "OpenTelemetry"],
-        "frontend": ["TypeScript", "React", "Next.js", "Angular"],
-    }
-
-    principles = [
-        "Ground every answer, then measure it.",
-        "Idempotency beats hoping it only runs once.",
-        "If it isn't observable, it isn't done.",
-        "Dark mode, always. Light attracts bugs.",
-    ]
-
-    def now(self) -> str:
-        return "building reliable AI systems on solid distributed backends"
-```
 
 ---
 
