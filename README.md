@@ -43,29 +43,13 @@
 </p>
 
 <details>
-<summary><b>🔍 More detail by area</b></summary>
+<summary><b>🔍 More detail by area</b> <sub>(click to expand)</sub></summary>
 <br/>
 
-**🤖 AI / LLM**
-- **RAG & retrieval:** document ingestion and processing, chunking strategies, embeddings, hybrid search, reranking, vector databases, retrieval evaluation
-- **Agents & orchestration:** LangGraph workflows, tool integration, structured outputs, prompt design, async processing
-- **Quality & safety:** LLM evaluation, guardrails, hallucination testing, tracing and observability, privacy, access control, secure document retrieval, latency and cost optimization
-
-**⚙️ Backend & Distributed Systems**
-- **Services & APIs:** REST, gRPC, GraphQL, OpenAPI, API versioning, service boundaries, OAuth2 / OIDC
-- **Event-driven:** Kafka, Kafka Streams, RabbitMQ, CDC, outbox pattern, event replay, dead-letter queues, backpressure
-- **Reliability:** scalability, fault tolerance, consistency, distributed transactions, high availability, load testing, performance tuning
-
-**☁️ Cloud & Platform**
-- **Infrastructure as code:** Terraform modules, CloudFormation, Helm, automated provisioning, state management
-- **Delivery:** CI/CD pipeline design, release strategies, deployment controls, rollback procedures
-- **Operations:** OpenTelemetry, Prometheus, Grafana, Datadog, ELK, SLIs / SLOs, error budgets, incident management, disaster recovery
-- **Security:** IAM, least privilege, HashiCorp Vault, secrets management, cloud networking
-
-**🌐 Frontend & Full Stack**
-- **Apps:** React, Next.js (SSR / SSG), Angular, TypeScript, Redux Toolkit, Zustand, TanStack Query
-- **UI systems:** Material UI, Tailwind CSS, Storybook, design tokens, WCAG accessibility
-- **Quality:** Playwright, Cypress, Jest, React Testing Library, Core Web Vitals, rendering performance
+<p align="center"><img src="assets/detail-ai.svg" width="100%" alt="AI / LLM skills by area" /></p>
+<p align="center"><img src="assets/detail-backend.svg" width="100%" alt="Backend and distributed systems skills by area" /></p>
+<p align="center"><img src="assets/detail-cloud.svg" width="100%" alt="Cloud and platform skills by area" /></p>
+<p align="center"><img src="assets/detail-frontend.svg" width="100%" alt="Frontend and full stack skills by area" /></p>
 
 </details>
 
