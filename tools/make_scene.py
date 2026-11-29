@@ -24,7 +24,14 @@ W, H = 1000, 470
 T = 32  # seconds per loop
 SX0, SY0, SX1, SY1 = 256, 40, 744, 330  # screen area
 CX, G = 500, 300  # screen center x, ground line
-HORIZON = 300     # horizon of the outside world (behind the monitor)
+HORIZON = 200     # horizon of the outside world (high: the camera looks down on the monitor)
+CAM_S, CAM_X, CAM_Y = 1.18, -90, -4   # the monitor is drawn closer to the camera: scaled about the canvas
+BY = G - 41       # bot origin when standing on the floor (feet at G)
+
+
+def loc(X, Y):
+    """Canvas point -> monitor-local point (inverse of the camera transform)."""
+    return (X - CAM_X) / CAM_S, (Y - CAM_Y) / CAM_S
 FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
 css: list[str] = []
@@ -120,9 +127,10 @@ BOT_CAPE = """
   <circle cx="-18" cy="32" r="1.4" fill="#a5f3fc"/><circle cx="-46" cy="28" r="1.4" fill="#a5f3fc"/>
 """
 BOT_BODY = """
-  <rect x="-11" y="22" width="9" height="16" rx="4.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".7"/>
-  <rect x="2" y="22" width="9" height="16" rx="4.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".7"/>
-  <rect x="-12" y="34" width="11" height="6" rx="3" fill="#334155"/><rect x="1" y="34" width="11" height="6" rx="3" fill="#334155"/>
+  <g transform="translate(-6.5,22)"><g class="blegB"><rect x="-4.5" y="0" width="9" height="16" rx="4.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".7"/>
+    <rect x="-5.5" y="12" width="12" height="6" rx="3" fill="#334155"/></g></g>
+  <g transform="translate(6.5,22)"><g class="blegF"><rect x="-4.5" y="0" width="9" height="16" rx="4.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".7"/>
+    <rect x="-5.5" y="12" width="12" height="6" rx="3" fill="#334155"/></g></g>
   <g transform="translate(-14,-1)"><rect x="-3.5" y="0" width="7" height="17" rx="3.5" fill="url(#white)" stroke="#94a3b8" stroke-width=".7"/>
     <circle cy="1" r="3.4" fill="#334155"/><circle cx="-1" cy="18" r="4.4" fill="#f8fafc" stroke="#94a3b8" stroke-width=".7"/></g>
   <rect x="-15" y="-6" width="30" height="30" rx="11" fill="url(#white)" stroke="#94a3b8" stroke-width=".8"/>
@@ -180,13 +188,9 @@ loop("@keyframes spin{to{transform:rotate(360deg)}}.spin{animation:spin 6s linea
 loop("@keyframes spinr{to{transform:rotate(-360deg)}}.spinr{animation:spinr 4s linear infinite}")
 loop("@keyframes scarf{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}.scarf{animation:scarf .7s ease-in-out infinite}")
 loop("@keyframes cape{0%,100%{transform:skewY(-4deg) rotate(-3deg)}50%{transform:skewY(5deg) rotate(4deg)}}.cape{animation:cape 1.4s ease-in-out infinite}")
-loop("@keyframes legB{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(22deg)}}.legB{animation:legB .42s ease-in-out infinite}")
-loop("@keyframes legF{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-20deg)}}.legF{animation:legF .42s ease-in-out infinite}")
-loop("@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}.bob{animation:bob .42s ease-in-out infinite}")
-loop("@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.hover{animation:hover 1.5s ease-in-out infinite}")
+loop(".bbody{transform-origin:0 40px}")
 loop("@keyframes legs{0%{transform:rotate(-10deg)}100%{transform:rotate(10deg)}}.legs{animation:legs .16s linear infinite alternate}")
 loop("@keyframes wing{0%{transform:scaleY(1)}100%{transform:scaleY(.25)}}.wing{animation:wing .07s linear infinite alternate}")
-loop("@keyframes jet{0%,100%{transform:scaleY(.7);opacity:.6}50%{transform:scaleY(1.25);opacity:1}}.jet{animation:jet .2s linear infinite}")
 loop("@keyframes gl{0%,88%,100%{transform:translate(0,0)}90%{transform:translate(2px,-1px)}93%{transform:translate(-2px,1px)}96%{transform:translate(1px,0)}}"
      ".gl{animation:gl 1.8s steps(1) infinite}")
 loop("@keyframes z{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(16px,-36px);opacity:0}}.z{animation:z 3s ease-out infinite}")
@@ -267,17 +271,17 @@ def outside_route(kind, x, y):
     """Waypoints (fraction, x, y, scale) from the outside world to the point where the bug enters the screen."""
     left = x < CX
     if kind == "c":  # walk across the floor towards the monitor, then leap through the side of the screen
-        sx, gy = (-30 if left else W + 30), random.uniform(430, 458)
-        fx, fy = (214 if left else W - 214), 404
+        sx, sy = loc(-80 if left else W + 80, random.uniform(330, 440))
+        fx, fy = loc(170 if left else W - 170, 390)
         ex, ey = (SX0 + 6 if left else SX1 - 6), CRAWL_Y
-        route = [(0, sx, gy, 1.45), (0.66, fx, fy, 1.2)]
+        route = [(0, sx, sy, 1.2), (0.66, fx, fy, 1.05)]
         for u in (0.25, 0.5, 0.75):  # jump arc
-            route.append((0.66 + 0.34 * u, fx + (ex - fx) * u, fy + (ey - fy) * u - 120 * math.sin(math.pi * u), 1.2 - 0.2 * u))
+            route.append((0.66 + 0.34 * u, fx + (ex - fx) * u, fy + (ey - fy) * u - 110 * math.sin(math.pi * u), 1.05 - 0.05 * u))
         return route + [(1.0, ex, ey, 1)]
     if y < 170 and random.random() < 0.7:  # from the sky above
-        start = (x + (x - CX) * 0.9 + random.uniform(-60, 60), -30)
+        start = loc(CAM_X + CAM_S * (x + (x - CX) * 0.9) + random.uniform(-60, 60), -80)
     else:  # from the sides
-        start = (-40 if left else W + 40, random.uniform(40, 240))
+        start = loc(-80 if left else W + 80, random.uniform(20, 200))
     ex, ey = x, y
     for i in range(1, 301):  # first point of the straight path that is inside the screen
         u = i / 300
@@ -285,7 +289,7 @@ def outside_route(kind, x, y):
         if SX0 + 4 < px < SX1 - 4 and SY0 + 4 < py < SY1 - 4:
             ex, ey = px, py
             break
-    return [(0, *start, 1.35), (1.0, ex, ey, 1)]
+    return [(0, *start, 1.15), (1.0, ex, ey, 1)]
 
 
 def timed(route, t0, d):
@@ -310,6 +314,85 @@ def approach(kind, x, y, spawn, arrive, kill, d=6):
 
 CRAWL_Y = G - 9
 
+# ======================================================================= gait (natural walking / running)
+DT = 0.1  # sampling step in % of the loop (= 32 ms)
+
+
+def smooth(u):
+    return u * u * (3 - 2 * u)
+
+
+def sample_path(keys):
+    """Sample (t, x, y) keyframes with an ease-in-out between keys, every DT %."""
+    keys = sorted(keys)
+    out, j = [], 0
+    for i in range(int(round(100 / DT)) + 1):
+        t = i * DT
+        while j < len(keys) - 2 and t > keys[j + 1][0]:
+            j += 1
+        (t0, x0, y0), (t1, x1, y1) = keys[j], keys[min(j + 1, len(keys) - 1)]
+        u = 0 if t1 == t0 else max(0, min(1, (t - t0) / (t1 - t0)))
+        e = smooth(u)
+        out.append((t, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e))
+    return out
+
+
+def compress(pts, eps=0.25):
+    """Drop samples that a straight line between their neighbours already describes."""
+    keep = [pts[0]]
+    for i in range(1, len(pts) - 1):
+        a, b, c = keep[-1], pts[i], pts[i + 1]
+        u = (b[0] - a[0]) / (c[0] - a[0])
+        if any(abs(a[k] + (c[k] - a[k]) * u - b[k]) > eps for k in range(1, len(b))):
+            keep.append(b)
+    keep.append(pts[-1])
+    return keep
+
+
+def gait(prefix, keys, ground, stride, leg_amp, bob_amp, lean_max, shadow_lift):
+    """Keyframes for position, legs, body bob/lean and shadow, all driven by the actual speed."""
+    path = sample_path(keys)
+    legB, legF, body, shadow = [], [], [], []
+    phase, lean = 0.0, 0.0
+    for i, (t, x, y) in enumerate(path):
+        a, b = path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)]
+        dx = abs(b[1] - a[1])
+        v = dx / ((b[0] - a[0]) * T / 100)  # px per second
+        phase += dx / 2 / stride * math.pi
+        k = min(1.0, v / 110)
+        air = y < ground - 3
+        target = 0 if air else lean_max * min(1.0, v / 260)
+        lean += (target - lean) * 0.25
+        if air:
+            lb, lf, bob = 34, -30, 0
+        else:
+            lb, lf = -leg_amp * k * math.sin(phase), leg_amp * k * math.sin(phase)
+            bob = -abs(math.sin(phase)) * bob_amp * k
+        legB.append((t, lb))
+        legF.append((t, lf))
+        body.append((t, bob, lean))
+        shadow.append((t, x, max(.3, min(1, 1 - (ground - y) / shadow_lift))))
+    K(f"{prefix}pos", compress(path), lambda x, y: f"transform:translate({x:.1f}px,{y:.1f}px)")
+    K(f"{prefix}legB", compress(legB, .8), lambda r: f"transform:rotate({r:.0f}deg)")
+    K(f"{prefix}legF", compress(legF, .8), lambda r: f"transform:rotate({r:.0f}deg)")
+    K(f"{prefix}body", compress(body, .2), lambda bb, r: f"transform:translateY({bb:.1f}px) rotate({r:.1f}deg)")
+    K(f"{prefix}sh", compress(shadow, .01), lambda x, sc: f"transform:translate({x:.1f}px,{G + 1}px) scale({sc:.2f})")
+    keys = sorted(keys)
+    for (t0, x0, y0), (t1, x1, y1) in zip(keys, keys[1:]):  # dust: kick-off and skid of every run
+        if abs(x1 - x0) > 40 and y0 >= ground - 3:
+            dust(x0, t0 + 0.2, -1 if x1 > x0 else 1)
+            if y1 >= ground - 3:
+                dust(x1, t1 - 0.1, 1 if x1 > x0 else -1)
+
+
+def dust(x, t, d):
+    c = name("d")
+    K(c, [(0, x, 0, .3), (t - 0.05, x, 0, .3), (t, x, .9, .5), (t + 1.6, x + d * 18, 0, 1.4)],
+      lambda X, o, sc: f"transform:translate({X:.0f}px,{G - 3}px) scale({sc});opacity:{o}", timing="ease-out")
+    fx_svg.append(f'<g class="{c}"><use href="#dust"/></g>')
+
+
+
 # ======================================================================= 1. ninja phase
 ninja_pos = [(0, 500, G), (2.5, 500, G), (3.6, 515, G), (5.8, 515, G), (7.6, 420, G), (10.6, 420, G),
              (11.2, 402, G - 56), (11.6, 398, G - 58), (12.4, 395, G), (13.9, 395, G), (15.4, 560, G),
@@ -321,7 +404,7 @@ kills = [4, 8, 11.5, 15.6, 19, 22.6, 26.5]
 arm = [(0, 15)]
 for k in kills:
     arm += [(k - 1.0, 15), (k - 0.45, -115), (k, 80), (k + 0.5, 80), (k + 1.0, 15)]
-K("npos", ninja_pos, lambda x, y: f"transform:translate({x}px,{y}px)", timing="ease-in-out")
+gait("n", ninja_pos, G, stride=15, leg_amp=34, bob_amp=3, lean_max=12, shadow_lift=110)
 K("nface", ninja_face, lambda f: f"transform:scaleX({f})", timing="ease-in-out")
 K("narm", arm, lambda a: f"transform:rotate({a}deg)", timing="ease-in-out")
 
@@ -335,14 +418,13 @@ approach("c", 462, CRAWL_Y, 22.5, 26.5, 26.5);  slash(462, CRAWL_Y - 8, 26.5, -1
 approach("c", 538, CRAWL_Y, 22.5, 26.5, 26.5);  slash(538, CRAWL_Y - 8, 26.5, 1)
 
 # ======================================================================= 3. AI phase
-bot_pos = [(0, 500, 245), (32.4, 500, 245), (35, 500, 240), (36.6, 420, 205), (39.8, 420, 205),
-           (42.4, 600, 235), (45.4, 600, 235), (47, 500, 140), (50.2, 500, 140), (52.4, 380, 230),
-           (55, 380, 230), (56.8, 620, 190), (59, 620, 190), (60.4, 500, 190), (63, 500, 190),
-           (63.6, 500, 168), (67.6, 500, 168)]
+bot_pos = [(t, x, BY) for t, x in [(0, 500), (35, 500), (36.6, 420), (39.8, 420), (42.4, 600), (45.4, 600),
+                                     (47, 500), (50.2, 500), (52.4, 380), (55, 380), (56.8, 620), (59, 620),
+                                     (60.4, 500), (67.6, 500)]]
 bot_face = [(0, 1), (45.4, 1), (46, -1), (50.2, -1), (50.8, 1), (55, 1), (55.6, -1), (59, -1), (59.6, 1)]
 bot_arm = [(0, 0)]
-casts = {39: ("chain", 1, (420, 205)), 44: ("shock", 1, (600, 235)), 49: ("orbs", -1, (500, 140)),
-         54: ("chain", 1, (380, 230)), 58: ("orbs", -1, (620, 190))}
+casts = {39: ("chain", 1, (420, BY)), 44: ("shock", 1, (600, BY)), 49: ("orbs", -1, (500, BY)),
+         54: ("chain", 1, (380, BY)), 58: ("orbs", -1, (620, BY))}
 groups = {
     39: [(585, 165, "f"), (640, CRAWL_Y, "c"), (702, 215, "f")],
     44: [(530, 185, "f"), (675, 195, "f"), (650, CRAWL_Y, "c")],
@@ -422,32 +504,35 @@ bot_arm += [(63.4, 0), (64, -170), (66.4, -170), (67, 0)]
 TOGGLE = (710, 59)
 
 # finale: dash through the frozen bugs
-prev = (500, 168)
+prev = (500, BY)
 prev_f = 1
 for (x, y, kind), k in zip(inner, dash_kills):
     f = 1 if x > prev[0] else -1
-    tx, ty = x - f * 28, min(y, 262)
-    bot_pos += [(k - 0.55, *prev), (k - 0.1, tx, ty)]
-    bot_face += [(k - 0.6, prev_f), (k - 0.45, f)]
-    bot_arm += [(k - 0.5, 0), (k - 0.15, -105), (k + 0.25, -105), (k + 0.5, 0)]
+    high = y < CRAWL_Y - 20
+    tx = x - f * (70 if high else 30)
+    bot_pos += [(k - 0.6, *prev), (k - 0.15, tx, BY)]
+    bot_face += [(k - 0.65, prev_f), (k - 0.5, f)]
+    bot_arm += [(k - 0.5, 0), (k - 0.15, -125 if high else -105), (k + 0.25, -105), (k + 0.5, 0)]
+    if high:  # crescent wave from the blade up to the bug
+        c = name("v")
+        hx, hy = tx + f * 26, BY - 10
+        ang = math.degrees(math.atan2(y - hy, (x - hx) * f))
+        K(c, [(0, hx, hy, 0), (k - 0.3, hx, hy, 0), (k - 0.25, hx, hy, 1), (k, x, y, 1), (k + 0.1, x, y, 0)],
+          lambda X, Y, o, f=f, ang=ang: f"transform:translate({X:.0f}px,{Y:.0f}px) scale({f},1) rotate({ang:.0f}deg);opacity:{o}")
+        fx_svg.append(f'<g class="{c}"><use href="#wave"/></g>')
     slash(x, y - 4, k, f, "#22d3ee")
-    prev, prev_f = (tx, ty), f
-bot_pos += [(79.2, *prev), (80.5, 500, 215), (82.6, 500, 215), (84, 470, 258), (100, 470, 258)]
+    prev, prev_f = (tx, BY), f
+bot_pos += [(79.2, *prev), (80.4, 500, BY), (80.9, 500, BY - 30), (81.4, 500, BY), (84, 470, BY), (100, 470, BY)]
 bot_face += [(79.2, prev_f), (79.8, 1)]
 bot_arm += [(79.6, 0), (80.6, -165), (82.4, -165), (83, 0), (90, 0), (90.5, -150), (91, -120),
             (91.5, -150), (92, -120), (92.5, 0)]
-K("bpos", bot_pos, lambda x, y: f"transform:translate({x:.0f}px,{y:.0f}px)", timing="ease-in-out")
+gait("b", bot_pos, BY, stride=13, leg_amp=32, bob_amp=2.5, lean_max=14, shadow_lift=120)
 K("bface", bot_face, lambda f: f"transform:scaleX({f})", timing="ease-in-out")
 K("barm", bot_arm, lambda a: f"transform:rotate({a}deg)", timing="ease-in-out")
-K("nsh", [(t, x, max(.35, 1 - (G - y) / 110)) for t, x, y in ninja_pos],
-  lambda x, sc: f"transform:translate({x}px,{G + 1}px) scale({sc:.2f})", timing="ease-in-out")
-K("bsh", [(t, x, max(.3, min(1, 1 - (G - 45 - y) / 170))) for t, x, y in bot_pos],
-  lambda x, sc: f"transform:translate({x:.0f}px,{G + 1}px) scale({sc:.2f})", timing="ease-in-out")
 
 # ======================================================================= visibility + effects
 V("ninja", [(0, 32.2)], f=0.15)
 V("bot", [(32.4, 97.9)], f=0.2)
-V("thr", [(32.4, 83.6)])
 V("orbit", [(35, 60), (68, 80)])
 V("portal", portal_windows, f=0.2)
 V("ghost", [(68.4, 79.4)])
@@ -582,6 +667,8 @@ defs = f"""<defs>
     <ellipse rx="8" ry="8" fill="none" stroke="#e879f9" stroke-width="1.2" stroke-dasharray="3 3"/>
     <rect x="-17" y="-2" width="5" height="3" fill="#67e8f9"/><rect x="12" y="1" width="6" height="2" fill="#e879f9"/>
     <rect x="-4" y="-17" width="3" height="5" fill="#fff"/></g>
+  <g id="dust" fill="#cbd5e1" opacity=".75"><circle cx="-6" cy="0" r="4"/><circle cx="2" cy="-3" r="5"/><circle cx="9" cy="1" r="3.2"/></g>
+  <g id="wave"><path d="M-6,-16 Q14,0 -6,16 Q4,0 -6,-16 Z" fill="#a5f3fc" filter="url(#glow)"/><path d="M-12,-10 Q2,0 -12,10" stroke="#22d3ee" stroke-width="2" fill="none" opacity=".6"/></g>
   <g id="slash"><path d="M-16,-20 Q22,-6 -4,26 Q10,-2 -16,-20 Z" fill="currentColor" filter="url(#glow)" opacity=".95"/></g>
   <g id="nHelmet">{NINJA_HELMET}</g>
   <g id="nChest">{NINJA_CHEST}</g>
@@ -598,12 +685,12 @@ defs = f"""<defs>
 </defs>"""
 
 ninja = f"""
-<g class="ninja"><g class="npos"><g class="nface"><g transform="scale(1.15)"><g class="bob">
+<g class="ninja"><g class="npos"><g class="nface"><g transform="scale(1.15)"><g class="nbody">
   {NINJA_BACK}
-  <g transform="translate(-3,-30)"><g class="legB">
+  <g transform="translate(-3,-30)"><g class="nlegB">
     <path d="M-5,0 L-7,22 L2,22 L4,0 Z" fill="#0b0f19"/><path d="M-7,15 h9 M-7,18 h9" stroke="#7f1d1d" stroke-width="1.2"/>
     <ellipse cx="-1" cy="26" rx="6" ry="3.4" fill="#020617"/></g></g>
-  <g transform="translate(4,-30)"><g class="legF">
+  <g transform="translate(4,-30)"><g class="nlegF">
     <path d="M-5,0 L-6,22 L4,22 L5,0 Z" fill="#1f2937"/><path d="M-6,15 h10 M-6,18 h10" stroke="#b91c1c" stroke-width="1.2"/>
     <ellipse cx="1" cy="26" rx="6.5" ry="3.4" fill="#0b0f19"/></g></g>
   <use href="#nChest"/>
@@ -621,7 +708,6 @@ ninja = f"""
 
 bot_parts = f"""
   <g transform="translate(14,-4)"><g class="capeU"><g class="cape"><g transform="translate(-14,4)">{BOT_CAPE}</g></g></g></g>
-  <g class="thr"><path class="jet" d="M-9,40 q3,14 6,0 z M3,40 q3,14 6,0 z" fill="#67e8f9" style="transform-origin:0 40px"/></g>
   {BOT_BODY}
   {BOT_HEAD}
   <g class="eyesHappy"><path d="M-6,-29 q4.5,-7 9,0 M8,-29 q4.5,-7 9,0" stroke="#67e8f9" stroke-width="3" fill="none" stroke-linecap="round" filter="url(#glow)"/></g>
@@ -641,7 +727,7 @@ bot = f"""
     <circle cx="52" r="5" fill="#67e8f9" filter="url(#glow)"/><circle cx="-26" cy="45" r="5" fill="#a78bfa" filter="url(#glow)"/>
     <circle cx="-26" cy="-45" r="5" fill="#f0abfc" filter="url(#glow)"/></g></g>
   <g transform="translate(0,-95)"><g class="bigcircle"><g class="bigS"><g class="spinf"><use href="#spell" transform="scale(2)"/></g></g></g></g>
-  <g class="hover"><g class="bface">{bot_parts}</g></g>
+  <g class="bface"><g class="bbody">{bot_parts}</g></g>
   <g class="victory">
     <path class="star4" d="M-40,-60 l3,-9 l3,9 l9,3 l-9,3 l-3,9 l-3,-9 l-9,-3 z" fill="#fde68a"/>
     <path class="star4" d="M40,-70 l2,-6 l2,6 l6,2 l-6,2 l-2,6 l-2,-6 l-6,-2 z" fill="#a5f3fc" style="animation-delay:-.3s"/>
@@ -716,12 +802,6 @@ screen = f"""
 holo = f"""
 <g stroke="#38bdf8" fill="none" stroke-width="1.6" opacity=".38">
   <g class="float"><path d="M96,96 a14,14 0 0 1 26,-8 a11,11 0 0 1 20,8 a9,9 0 0 1 -2,18 h-40 a9,9 0 0 1 -4,-18 z"/></g>
-  <g class="float" style="animation-delay:-2s"><ellipse cx="70" cy="290" rx="16" ry="6"/><path d="M54,290 v24 a16,6 0 0 0 32,0 v-24 M54,302 a16,6 0 0 0 32,0"/></g>
-  <g class="float" style="animation-delay:-4s"><path d="M150,350 v-20 M164,350 v-34 M178,350 v-26 M192,350 v-42 M144,352 h56"/></g>
-  <g class="float" style="animation-delay:-1s"><circle cx="812" cy="270" r="4"/><circle cx="842" cy="252" r="4"/><circle cx="842" cy="290" r="4"/><circle cx="872" cy="270" r="4"/>
-    <path d="M816,268 L838,254 M816,272 L838,288 M846,254 L868,268 M846,288 L868,272 M842,256 V286"/></g>
-  <g transform="translate(940,330)"><g class="spin" style="animation-duration:14s"><circle r="10"/>
-    <path d="M0,-17 v6 M0,17 v-6 M-17,0 h6 M17,0 h-6 M-12,-12 l4,4 M12,12 l-4,-4 M-12,12 l4,-4 M12,-12 l-4,4"/></g></g>
 </g>
 """
 
@@ -739,17 +819,20 @@ svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
 <circle cx="898" cy="92" r="5" fill="#cbd5e1" opacity=".5"/><circle cx="866" cy="128" r="4" fill="#cbd5e1" opacity=".5"/>
 {holo}
 {ground()}
-<ellipse cx="{CX}" cy="408" rx="360" ry="52" fill="url(#pool)"/>
-<ellipse cx="{CX}" cy="398" rx="150" ry="14" fill="url(#shadowG)"/>
-<rect class="pulse" x="232" y="14" width="536" height="340" rx="26" fill="#3b82f6" opacity=".45" filter="url(#blur)"/>
-<path d="M474,340 h52 l10,46 h-72 z" fill="#1e293b"/><path d="M500,340 h26 l10,46 h-36 z" fill="#0f172a" opacity=".6"/>
-<ellipse cx="{CX}" cy="392" rx="84" ry="9" fill="#0f172a"/>
-<path d="M416,388 a84,9 0 0 0 168,0 v-4 a84,9 0 0 1 -168,0 z" fill="#1e293b"/>
-<ellipse cx="{CX}" cy="384" rx="84" ry="9" fill="url(#baseG)"/>
-<path d="M262,10 H738 Q752,10 758,26 H242 Q248,10 262,10 Z" fill="url(#caseTop)"/>
+<g transform="translate({CAM_X},{CAM_Y}) scale({CAM_S})">
+<ellipse cx="{CX}" cy="372" rx="400" ry="70" fill="url(#pool)"/>
+<ellipse cx="{CX}" cy="374" rx="170" ry="22" fill="url(#shadowG)"/>
+<rect class="pulse" x="232" y="10" width="536" height="344" rx="26" fill="#3b82f6" opacity=".45" filter="url(#blur)"/>
+<path d="M474,340 h52 l8,26 h-68 z" fill="#1e293b"/><path d="M500,340 h26 l8,26 h-34 z" fill="#0f172a" opacity=".6"/>
+<path d="M412,368 a88,13 0 0 0 176,0 v-6 a88,13 0 0 1 -176,0 z" fill="#1e293b"/>
+<ellipse cx="{CX}" cy="362" rx="88" ry="13" fill="url(#baseG)"/>
+<ellipse cx="{CX}" cy="362" rx="20" ry="4" fill="#0f172a" opacity=".7"/>
+<path d="M256,2 H744 Q758,2 764,26 H236 Q242,2 256,2 Z" fill="url(#caseTop)"/>
+<path d="M300,6 H700" stroke="#64748b" stroke-opacity=".5" stroke-width="1.2"/>
 <rect x="240" y="24" width="520" height="322" rx="18" fill="#0f172a" stroke="url(#bezel)" stroke-width="2.5"/>
 <circle class="pulse" cx="500" cy="338" r="3" fill="#22d3ee"/>
 {screen}
+</g>
 </svg>
 """
 
