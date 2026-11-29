@@ -43,6 +43,18 @@
 
 ---
 
+### 🛠️ What I Work On
+
+| Area | Focus |
+|:--|:--|
+| 🤖 **AI / ML** | Model training & evaluation, computer vision, NLP / LLM apps, MLOps & model serving |
+| ⚙️ **Backend** | REST / GraphQL APIs, microservices, async workers, high-throughput data pipelines |
+| 🕸️ **Distributed Systems** | Event-driven design, Kafka / RabbitMQ, caching, scalability & fault tolerance |
+| ☁️ **Cloud & DevOps** | Docker, Kubernetes, Terraform, CI/CD, observability with Prometheus & Grafana |
+| 🌐 **Frontend** | React / Next.js dashboards and interfaces for ML and data products |
+
+---
+
 ### 📊 GitHub Stats
 
 <p align="center">
