@@ -53,3 +53,25 @@
 <p align="center">
   <img src="https://streak-stats.demolab.com?user=knightDev-night&theme=tokyonight&hide_border=true" alt="GitHub streak" />
 </p>
+
+---
+
+### 🧠 About Me
+
+- 🤖 I build **AI/ML systems end to end**: data pipelines, training, evaluation and serving models in production
+- ⚙️ I design **backend and distributed architectures** that scale: microservices, event streaming, caching and fault tolerance
+- 🌐 I work **full stack**, from APIs and infrastructure to clean, usable interfaces
+- 🔭 I'm always exploring **LLMs, MLOps and large-scale system design**
+- 🤝 Open to collaborating on **AI products, backend platforms and open-source projects**
+
+---
+
+### 📫 Let's Connect
+
+<p align="center">
+  <a href="https://github.com/knightDev-night"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
+</p>
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:06b6d4,35:7c3aed,70:4f46e5,100:0f172a&height=140&section=footer" alt="footer" />
+</p>
